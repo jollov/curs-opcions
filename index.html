@@ -1,0 +1,1370 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Curs d'opcions (OPCIONSIGMA)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: fixed left rail with the module index, one long reading column (72ch) on the right;
+   the rail folds into a details menu under 900px. Course material = ink on paper with a
+   market-green accent for links and ticks, amber for the key-idea callouts. */
+:root {
+  --bg: #f7f6f2;
+  --bg-rail: #efede6;
+  --surface: #ffffff;
+  --fg: #1d2129;
+  --fg-muted: #5c6370;
+  --line: #d9d6cc;
+  --accent: #0b6e5f;
+  --accent-ink: #ffffff;
+  --accent-soft: #dff0eb;
+  --amber: #b4620a;
+  --amber-soft: #fbefdc;
+  --lvl-1: #2f7d4a; --lvl-2: #b4620a; --lvl-3: #a63d3d;
+  --font-head: "Manrope", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15181d; --bg-rail: #1b1f25; --surface: #1f242b; --fg: #e7e5df; --fg-muted: #a1a6ae;
+    --line: #333942; --accent: #4fc3ab; --accent-ink: #0f1a17; --accent-soft: #1d3a34;
+    --amber: #e3a04a; --amber-soft: #3a2c16; --lvl-1: #6fcf8d; --lvl-2: #e3a04a; --lvl-3: #e07b7b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15181d; --bg-rail: #1b1f25; --surface: #1f242b; --fg: #e7e5df; --fg-muted: #a1a6ae;
+  --line: #333942; --accent: #4fc3ab; --accent-ink: #0f1a17; --accent-soft: #1d3a34;
+  --amber: #e3a04a; --amber-soft: #3a2c16; --lvl-1: #6fcf8d; --lvl-2: #e3a04a; --lvl-3: #e07b7b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px;
+  line-height: 1.6; margin: 0; }
+a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+a:hover { text-decoration-color: var(--accent); }
+a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; line-height: 1.15; margin: 0; }
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
+/* rail */
+.rail { background: var(--bg-rail); border-right: 1px solid var(--line); position: sticky; top: 0;
+  height: 100vh; overflow-y: auto; padding-block: 1.5rem 2rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; }
+.rail .brand { font-family: var(--font-head); font-weight: 800; font-size: 1.05rem; letter-spacing: -0.01em; }
+.rail .brand small { display: block; font-weight: 500; color: var(--fg-muted); font-size: 0.8rem; margin-top: 0.15rem; }
+.rail nav { margin-top: 1.25rem; }
+.rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.rail li a { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; align-items: baseline; gap: 0.4rem;
+  padding: 0.4rem 0.5rem; border-radius: 6px; color: var(--fg); text-decoration: none;
+  font-family: var(--font-head); font-size: 0.86rem; font-weight: 600; line-height: 1.3; }
+.rail li a:hover { background: var(--surface); }
+.rail li a.active { background: var(--accent-soft); color: var(--accent); }
+.tnum { font-family: var(--font-mono); font-size: 0.75rem; color: var(--fg-muted); }
+.tcount { font-family: var(--font-mono); font-size: 0.7rem; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.rail .total { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); font-family: var(--font-head);
+  font-size: 0.8rem; color: var(--fg-muted); }
+.rail .total b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 0.4rem; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+/* main column */
+main { padding-block: 2.5rem 5rem; padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); min-width: 0; }
+.col { max-width: 72ch; margin: 0 auto; }
+.hero h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.02em; }
+.hero .lede { font-size: 1.15rem; color: var(--fg-muted); margin: 1rem 0 0; }
+.hero .facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 1.25rem 0 0; padding: 0; list-style: none;
+  font-family: var(--font-head); font-size: 0.85rem; color: var(--fg-muted); }
+.hero .facts b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.chapter { margin-top: 4rem; }
+.chead { border-top: 3px solid var(--fg); padding-top: 1rem; margin-bottom: 1.25rem; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--fg-muted); margin: 0 0 0.4rem; }
+.chapter h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: -0.015em; }
+.chapter h3 { font-size: 1.2rem; font-weight: 700; margin: 2.25rem 0 0.75rem; }
+.progress { font-family: var(--font-head); font-size: 0.8rem; color: var(--fg-muted); margin: 0.6rem 0 0; }
+p { margin: 0 0 1rem; }
+.chapter > p:first-of-type, .intro > p:first-of-type { font-size: 1.1rem; }
+.idea { background: var(--amber-soft); border-left: 4px solid var(--amber); padding: 0.9rem 1.1rem; border-radius: 0 6px 6px 0;
+  margin-top: 1.75rem; }
+.idea strong { color: var(--amber); font-family: var(--font-head); }
+ul, ol { padding-left: 1.4rem; margin: 0 0 1rem; }
+li { margin: 0.3rem 0; }
+li > ul, li > ol { margin: 0.4rem 0 0.6rem; }
+/* video entries */
+ol:has(> .video) { list-style: none; padding: 0; counter-reset: vid; display: flex; flex-direction: column; gap: 0.75rem; }
+.video { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: 0.6rem; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 0.85rem 1rem; margin: 0; counter-increment: vid; }
+.video .watch { width: 1.1rem; height: 1.1rem; margin: 0.3rem 0 0; accent-color: var(--accent); cursor: pointer; }
+.vbody { min-width: 0; }
+.vbody::before { content: counter(vid) ". "; font-family: var(--font-mono); font-size: 0.75rem; color: var(--fg-muted); }
+.vtitle { font-family: var(--font-head); font-weight: 700; font-size: 1rem; }
+.video.done .vtitle { color: var(--fg-muted); }
+.vmeta { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0.4rem; vertical-align: middle; }
+.vmeta span { font-family: var(--font-head); font-size: 0.7rem; font-weight: 600; padding: 0.1rem 0.45rem;
+  border-radius: 999px; border: 1px solid var(--line); color: var(--fg-muted); white-space: nowrap; }
+.vmeta .lvl-principiant { color: var(--lvl-1); border-color: color-mix(in srgb, var(--lvl-1) 40%, transparent); }
+.vmeta .lvl-intermedi { color: var(--lvl-2); border-color: color-mix(in srgb, var(--lvl-2) 40%, transparent); }
+.vmeta .lvl-avancat { color: var(--lvl-3); border-color: color-mix(in srgb, var(--lvl-3) 40%, transparent); }
+.video ul { list-style: none; padding: 0; margin: 0.6rem 0 0; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.95rem; }
+.video ul li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem; align-items: baseline; margin: 0; }
+.ts { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 500; background: var(--accent-soft); color: var(--accent);
+  padding: 0.05rem 0.45rem; border-radius: 4px; text-decoration: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ts:hover { background: var(--accent); color: var(--accent-ink); }
+/* tables */
+.tablewrap { overflow-x: auto; margin: 0 0 1.25rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; min-width: 560px; }
+th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-head); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-muted);
+  background: var(--bg-rail); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; }
+/* tasks */
+ul:has(> .task) { list-style: none; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.task { margin: 0; border-bottom: 1px solid var(--line); }
+.task:last-child { border-bottom: 0; }
+.task label { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); gap: 0.6rem; padding: 0.7rem 0.9rem; cursor: pointer; }
+.task .tick { width: 1.1rem; height: 1.1rem; margin: 0.25rem 0 0; accent-color: var(--accent); }
+.task input:checked + span { color: var(--fg-muted); text-decoration: line-through; }
+.topmenu { display: none; }
+.footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--fg-muted); font-size: 0.9rem; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .topmenu { display: block; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg-rail);
+    border-bottom: 1px solid var(--line); padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg-rail); }
+  .topmenu summary { font-family: var(--font-head); font-weight: 700; padding: 0.8rem 0; cursor: pointer; list-style: none; }
+  .topmenu summary::-webkit-details-marker { display: none; }
+  .topmenu ol { list-style: none; padding: 0 0 0.8rem; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+  .topmenu li a { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; gap: 0.4rem; padding: 0.4rem 0.5rem; border-radius: 6px;
+    color: var(--fg); text-decoration: none; font-family: var(--font-head); font-size: 0.86rem; font-weight: 600; }
+  main { padding-top: 1.5rem; }
+  body { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+
+<details class="topmenu" id="topmenu">
+  <summary>Índex del curs</summary>
+  <ol><li><a href="#com-fer-servir-aquest-curs"><span class="tnum"></span><span class="tlabel">Com fer servir aquest curs</span></a></li><li><a href="#modul-1"><span class="tnum">M1</span><span class="tlabel">Què és una opció</span><span class="tcount" data-for="modul-1"></span></a></li><li><a href="#modul-2"><span class="tnum">M2</span><span class="tlabel">Les gregues: delta, gamma, theta i vega</span><span class="tcount" data-for="modul-2"></span></a></li><li><a href="#modul-3"><span class="tnum">M3</span><span class="tlabel">Volatilitat implícita i IV Rank</span><span class="tcount" data-for="modul-3"></span></a></li><li><a href="#modul-4"><span class="tnum">M4</span><span class="tlabel">Probabilitat i mètode: POP, regla 30/30/45 i els 5 pilars</span><span class="tcount" data-for="modul-4"></span></a></li><li><a href="#modul-5"><span class="tnum">M5</span><span class="tlabel">Estratègies d'ingressos: Covered Call, Cash Secured Put i The Wheel</span><span class="tcount" data-for="modul-5"></span></a></li><li><a href="#modul-6"><span class="tnum">M6</span><span class="tlabel">Spreads verticals: bull put, bear call i Iron Condor</span><span class="tcount" data-for="modul-6"></span></a></li><li><a href="#modul-7"><span class="tnum">M7</span><span class="tlabel">Calendars, diagonals, Poor Man's Covered Call i LEAPS</span><span class="tcount" data-for="modul-7"></span></a></li><li><a href="#modul-8"><span class="tnum">M8</span><span class="tlabel">Gestió del risc i de la posició: rolls, reparacions i delta de cartera</span><span class="tcount" data-for="modul-8"></span></a></li><li><a href="#modul-9"><span class="tnum">M9</span><span class="tlabel">Psicologia, diari de trading i lliçons de l'autor</span><span class="tcount" data-for="modul-9"></span></a></li><li><a href="#modul-10"><span class="tnum">M10</span><span class="tlabel">Pla d'acció: com guanyar diners segons el canal</span></a></li><li><a href="#glossari"><span class="tnum"></span><span class="tlabel">Glossari</span></a></li><li><a href="#itinerari-de-visionat"><span class="tnum"></span><span class="tlabel">Itinerari de visionat</span></a></li></ol>
+</details>
+
+<div class="layout">
+<aside class="rail">
+  <div class="brand">Curs d'opcions (OPCIONSIGMA)<small>Introducció a les opcions a partir dels vídeos d'OPCIÓN SIGMA</small></div>
+  <nav aria-label="Índex del curs"><ol id="toc"><li><a href="#com-fer-servir-aquest-curs"><span class="tnum"></span><span class="tlabel">Com fer servir aquest curs</span></a></li><li><a href="#modul-1"><span class="tnum">M1</span><span class="tlabel">Què és una opció</span><span class="tcount" data-for="modul-1"></span></a></li><li><a href="#modul-2"><span class="tnum">M2</span><span class="tlabel">Les gregues: delta, gamma, theta i vega</span><span class="tcount" data-for="modul-2"></span></a></li><li><a href="#modul-3"><span class="tnum">M3</span><span class="tlabel">Volatilitat implícita i IV Rank</span><span class="tcount" data-for="modul-3"></span></a></li><li><a href="#modul-4"><span class="tnum">M4</span><span class="tlabel">Probabilitat i mètode: POP, regla 30/30/45 i els 5 pilars</span><span class="tcount" data-for="modul-4"></span></a></li><li><a href="#modul-5"><span class="tnum">M5</span><span class="tlabel">Estratègies d'ingressos: Covered Call, Cash Secured Put i The Wheel</span><span class="tcount" data-for="modul-5"></span></a></li><li><a href="#modul-6"><span class="tnum">M6</span><span class="tlabel">Spreads verticals: bull put, bear call i Iron Condor</span><span class="tcount" data-for="modul-6"></span></a></li><li><a href="#modul-7"><span class="tnum">M7</span><span class="tlabel">Calendars, diagonals, Poor Man's Covered Call i LEAPS</span><span class="tcount" data-for="modul-7"></span></a></li><li><a href="#modul-8"><span class="tnum">M8</span><span class="tlabel">Gestió del risc i de la posició: rolls, reparacions i delta de cartera</span><span class="tcount" data-for="modul-8"></span></a></li><li><a href="#modul-9"><span class="tnum">M9</span><span class="tlabel">Psicologia, diari de trading i lliçons de l'autor</span><span class="tcount" data-for="modul-9"></span></a></li><li><a href="#modul-10"><span class="tnum">M10</span><span class="tlabel">Pla d'acció: com guanyar diners segons el canal</span></a></li><li><a href="#glossari"><span class="tnum"></span><span class="tlabel">Glossari</span></a></li><li><a href="#itinerari-de-visionat"><span class="tnum"></span><span class="tlabel">Itinerari de visionat</span></a></li></ol></nav>
+  <div class="total">Vídeos vistos <b id="seen">0</b> de <b>77</b>
+    <div class="bar" aria-hidden="true"><i id="seenbar"></i></div>
+    <p style="margin:0.6rem 0 0">Marca cada vídeo quan l'hagis vist; el progrés es guarda en aquest navegador.</p>
+  </div>
+</aside>
+
+<main>
+<div class="col">
+<header class="hero">
+  <p class="eyebrow">Curs en 10 mòduls</p>
+  <h1>Curs d'opcions (OPCIONSIGMA)</h1>
+  <p class="lede">Conceptes bàsics de les opcions financeres explicats a partir del canal de YouTube OPCIÓN SIGMA, amb els vídeos de cada tema i els minuts on s'explica cada idea.</p>
+  <ul class="facts">
+    <li><b>10</b> mòduls</li>
+    <li><b>77</b> vídeos analitzats</li>
+    <li><b>16 h</b> de camí mínim · <b>35 h</b> en total</li>
+    <li>Actualitzat el <b>28 de novembre de 2026</b></li>
+  </ul>
+</header>
+<section class="intro"></section>
+<section id="com-fer-servir-aquest-curs" class="chapter" data-videos="0"><header class="chead"><h2>Com fer servir aquest curs</h2></header><p>El curs segueix l'ordre en què l'autor del canal recomana aprendre: primer el contracte i el seu vocabulari, després què mou el preu (gregues i volatilitat), després les estratègies de venda de prima que ell fa servir en comptes reals, i finalment la gestió del risc. Cada mòdul té tres parts: un resum dels conceptes, els vídeos del canal on s'expliquen amb els minuts més útils, i una idea clau a retenir.</p>
+<p><strong>El canal.</strong> <a href="https://www.youtube.com/@OPCIONSIGMA">OPCIÓN SIGMA</a> és un canal en castellà amb més de 500.000 subscriptors, fundat per Luis Silva, membre de l'Options Institute del Chicago Board Options Exchange (CBOE) i fundador de la plataforma educativa Sigma Option i del bròquer Sigma Option Trade. El canal té uns 580 vídeos: tutorials de conceptes i estratègies, sessions en directe, reptes amb comptes reals (Reto Ford, Sigma Challenge, el cicle de la roda) i el pòdcast d'entrevistes La Hora Sigma. Aquest curs se centra només en els vídeos de conceptes i estratègies bàsiques.</p>
+<p><strong>Com mirar els vídeos.</strong> Els enllaços de cada mòdul porten al vídeo complet; els minuts indicats són el punt on comença l'explicació del concepte. Els vídeos antics (2020-2022) són els més didàctics per als fonaments; els recents (2025-2026) revisen els mateixos temes amb més matisos i dades. El canal opera opcions sobre accions i ETF dels Estats Units, així que els exemples són en dòlars i amb contractes de 100 accions.</p>
+<p><strong>Advertència.</strong> El canal fa servir sobretot estratègies de venda de prima (covered call, cash secured put, spreads de crèdit) i les mostra amb comptes reals. Són estratègies amb probabilitat alta d'encert però amb pèrdues potencials grans quan el mercat es mou molt. Aquest document és un resum educatiu, no un consell d'inversió.</p></section><section id="modul-1" class="chapter" data-videos="11"><header class="chead"><p class="eyebrow">Mòdul 1</p><h2>Què és una opció</h2><p class="progress" data-for="modul-1" hidden></p></header><p>Una opció és una assegurança amb tres factors (strike, prima i temps): el comprador paga una prima per un dret i el venedor la cobra per assumir una obligació.</p>
+<p><strong>Conceptes bàsics.</strong> L'autor defineix el contracte d'opció com un acord entre dues parts i el compara amb les arres d'un pis: pagues per reservar el dret a comprar a un preu pactat dins d'un termini, i si no l'exerceixes perds el que has pagat. Només hi ha dos tipus de contracte: la call dóna dret a comprar l'actiu al preu d'exercici (strike) fins al venciment, i la put dóna dret a vendre'l. Cada contracte controla sempre 100 accions, així que el preu que mostra el bròquer es multiplica per 100. El comprador d'una call guanya si l'acció puja per sobre de l'strike més la prima (break even); el comprador d'una put, si baixa per sota de l'strike menys la prima. La pèrdua màxima del comprador és la prima pagada. Dins de cada contracte hi ha un venedor que assumeix l'obligació contrària: el venedor de la call ha de vendre les accions a l'strike (per això cal tenir-les: covered call) i el venedor de la put ha de comprar-les (cal tenir el col·lateral: cash secured put). D'aquí surt el quadre de quatre posicions del canal: el comprador és unidireccional (només guanya si l'acció va cap on ha apostat) i el venedor guanya en tres escenaris (puja, es queda quieta o baixa poc sense arribar a l'strike). L'autor es declara venedor d'opcions per aquesta raó.</p>
+<p>Vocabulari que cal dominar abans de res. Una call està in the money (ITM) quan l'strike és per sota del preu de l'acció; una put, quan és per sobre; out of the money (OTM) és el contrari i at the money (ATM) és l'strike més proper al preu. La prima té dues parts: el valor intrínsec (la diferència entre preu i strike, només en contractes ITM) i el valor extrínsec (la resta, que paga el temps i la volatilitat, i que sempre arriba a zero al venciment). Les opcions sobre accions i ETF són d'exercici americà (es poden exercir o revendre en qualsevol moment); les d'índexs com SPX o VIX són europees (només al venciment). Al venciment, un contracte ITM no tancat s'exerceix automàticament i es converteix en accions; un OTM expira sense valor. L'assignació anticipada arriba quan el valor extrínsec s'ha esgotat, no quan l'acció toca l'strike. Les posicions s'obren amb buy to open o sell to open i es tanquen amb sell to close o buy to close.</p>
+<p>Els dos missatges que l'autor repeteix als principiants: el risc de les opcions és la manca d'educació, no el producte; i comprar calls i puts soltes per senyals tècnics és la raó número u per la qual rebenten els comptes, perquè exigeix encertar direcció, magnitud i temps alhora mentre la theta i la volatilitat juguen en contra.</p>
+<p><strong>Vídeos del mòdul (en ordre recomanat).</strong></p>
+<ol>
+<li class="video" id="v-zYn7To-sS7I"><input type="checkbox" class="watch" data-key="watch-zYn7To-sS7I" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=zYn7To-sS7I">Cómo Aprender Opciones desde CERO</a><span class="vmeta"><span class="dur">26 min</span><span class="year">2024</span><span class="lvl lvl-principiant">principiant</span></span> La ruta d'aprenentatge en cinc passos que proposa el canal i els quatre errors de mentalitat.<ul>
+<li><a class="ts" href="https://youtu.be/zYn7To-sS7I?t=208">03:28</a> Els cinc passos: conceptes, model de preus, estratègies, pràctica, llibres.</li>
+<li><a class="ts" href="https://youtu.be/zYn7To-sS7I?t=792">13:12</a> Dues estratègies per començar: covered call i cash secured put.</li>
+<li><a class="ts" href="https://youtu.be/zYn7To-sS7I?t=1255">20:55</a> Els quatre "no" de les opcions.</li>
+</ul>
+</div></li>
+<li class="video" id="v-SE9kKajWdww"><input type="checkbox" class="watch" data-key="watch-SE9kKajWdww" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=SE9kKajWdww">QUÉ ES UN CONTRATO DE OPCIÓN</a><span class="vmeta"><span class="dur">33 min</span><span class="year">2020</span><span class="lvl lvl-principiant">principiant</span></span> La definició amb l'analogia de l'assegurança i la lectura d'una cadena d'opcions real.<ul>
+<li><a class="ts" href="https://youtu.be/SE9kKajWdww?t=54">00:54</a> Definició i analogia amb les arres.</li>
+<li><a class="ts" href="https://youtu.be/SE9kKajWdww?t=376">06:16</a> El contracte com a assegurança: dret però no obligació.</li>
+<li><a class="ts" href="https://youtu.be/SE9kKajWdww?t=556">09:16</a> Els tres factors: strike, prima i temps.</li>
+<li><a class="ts" href="https://youtu.be/SE9kKajWdww?t=891">14:51</a> Un contracte són 100 accions: exemple real amb Apple.</li>
+<li><a class="ts" href="https://youtu.be/SE9kKajWdww?t=1518">25:18</a> Bid/ask, volum, open interest i volatilitat implícita a la cadena.</li>
+</ul>
+</div></li>
+<li class="video" id="v-ELiq4krzwWM"><input type="checkbox" class="watch" data-key="watch-ELiq4krzwWM" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=ELiq4krzwWM">¿Qué es una opción CALL y PUT? Aprende fácil</a><span class="vmeta"><span class="dur">15 min</span><span class="year">2025</span><span class="lvl lvl-principiant">principiant</span></span> Un sol exemple numèric (strike 30, prima 2 $) per fixar break even, guany i pèrdua màxima d'una call i d'una put comprades.<ul>
+<li><a class="ts" href="https://youtu.be/ELiq4krzwWM?t=80">01:20</a> Definició de call i put.</li>
+<li><a class="ts" href="https://youtu.be/ELiq4krzwWM?t=337">05:37</a> Break even 32 i càlcul del guany a 40.</li>
+<li><a class="ts" href="https://youtu.be/ELiq4krzwWM?t=493">08:13</a> Risc limitat a la prima; vendre o exercir abans del venciment.</li>
+<li><a class="ts" href="https://youtu.be/ELiq4krzwWM?t=621">10:21</a> La put: dret a vendre i assegurança d'accions.</li>
+</ul>
+</div></li>
+<li class="video" id="v-9JHU3bmWjLo"><input type="checkbox" class="watch" data-key="watch-9JHU3bmWjLo" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=9JHU3bmWjLo">COMPRAR opciones VS VENDER opciones</a><span class="vmeta"><span class="dur">37 min</span><span class="year">2020</span><span class="lvl lvl-principiant">principiant</span></span> Juan i Pedro: els dos costats de cada contracte, el quadre de quatre posicions i les ordres d'obertura i tancament.<ul>
+<li><a class="ts" href="https://youtu.be/9JHU3bmWjLo?t=235">03:55</a> Exemple: Juan ven una call sobre les seves 100 accions.</li>
+<li><a class="ts" href="https://youtu.be/9JHU3bmWjLo?t=500">08:20</a> L'acció puja: què guanya cadascú.</li>
+<li><a class="ts" href="https://youtu.be/9JHU3bmWjLo?t=867">14:27</a> La put com a assegurança: Pedro limita la pèrdua a la prima.</li>
+<li><a class="ts" href="https://youtu.be/9JHU3bmWjLo?t=1183">19:43</a> El quadre de les quatre posicions.</li>
+<li><a class="ts" href="https://youtu.be/9JHU3bmWjLo?t=1546">25:46</a> Ordres: buy to open, sell to close, sell to open, buy to close.</li>
+</ul>
+</div></li>
+<li class="video" id="v-z1xxl1Zb9sY"><input type="checkbox" class="watch" data-key="watch-z1xxl1Zb9sY" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=z1xxl1Zb9sY">Nunca Operes con Opciones sin saber esto {20 Términos} Glosario</a><span class="vmeta"><span class="dur">18 min</span><span class="year">2021</span><span class="lvl lvl-principiant">principiant</span></span> El vocabulari que la resta de vídeos dona per sabut (vegeu el glossari al final del curs).<ul>
+<li><a class="ts" href="https://youtu.be/z1xxl1Zb9sY?t=256">04:16</a> Strike i classificació ITM, OTM i ATM.</li>
+<li><a class="ts" href="https://youtu.be/z1xxl1Zb9sY?t=436">07:16</a> Delta i gamma.</li>
+<li><a class="ts" href="https://youtu.be/z1xxl1Zb9sY?t=747">12:27</a> Valor extrínsec, intrínsec i break even.</li>
+</ul>
+</div></li>
+<li class="video" id="v-J3-UKYeRWos"><input type="checkbox" class="watch" data-key="watch-J3-UKYeRWos" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=J3-UKYeRWos">Qué significa IN THE MONEY en las OPCIONES (Valor Intrínseco/Extrínseco)</a><span class="vmeta"><span class="dur">15 min</span><span class="year">2020</span><span class="lvl lvl-principiant">principiant</span></span> La descomposició de la prima a la pissarra i a la cadena real de General Electric.<ul>
+<li><a class="ts" href="https://youtu.be/J3-UKYeRWos?t=179">02:59</a> Valor intrínsec: si surt negatiu, és zero.</li>
+<li><a class="ts" href="https://youtu.be/J3-UKYeRWos?t=229">03:49</a> Valor extrínsec i què l'afecta.</li>
+<li><a class="ts" href="https://youtu.be/J3-UKYeRWos?t=537">08:57</a> Exemple real amb GE a 7,90 $.</li>
+</ul>
+</div></li>
+<li class="video" id="v-lP7mNuzYXLs"><input type="checkbox" class="watch" data-key="watch-lP7mNuzYXLs" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=lP7mNuzYXLs">Qué es el Break Even o Punto de Equilibrio</a><span class="vmeta"><span class="dur">11 min</span><span class="year">2021</span><span class="lvl lvl-principiant">principiant</span></span> Com cada prima cobrada millora el break even, amb accions, covered call, spreads i cash secured put.<ul>
+<li><a class="ts" href="https://youtu.be/lP7mNuzYXLs?t=182">03:02</a> La covered call baixa el break even.</li>
+<li><a class="ts" href="https://youtu.be/lP7mNuzYXLs?t=341">05:41</a> Regla: ven l'strike per sobre del teu break even.</li>
+<li><a class="ts" href="https://youtu.be/lP7mNuzYXLs?t=443">07:23</a> Break even d'un put credit spread i d'un call credit spread.</li>
+</ul>
+</div></li>
+<li class="video" id="v-7SPmn8Eq2fw"><input type="checkbox" class="watch" data-key="watch-7SPmn8Eq2fw" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=7SPmn8Eq2fw">EXPIRACIÓN de las OPCIONES (3 escenarios)</a><span class="vmeta"><span class="dur">14 min</span><span class="year">2020</span><span class="lvl lvl-principiant">principiant</span></span> Què passa al venciment si el contracte acaba ITM, ATM o OTM.<ul>
+<li><a class="ts" href="https://youtu.be/7SPmn8Eq2fw?t=155">02:35</a> Call ITM no tancada: el bròquer compra accions; risc de gap el dilluns.</li>
+<li><a class="ts" href="https://youtu.be/7SPmn8Eq2fw?t=312">05:12</a> ATM: la regla d'un cèntim.</li>
+<li><a class="ts" href="https://youtu.be/7SPmn8Eq2fw?t=648">10:48</a> Fer roll una setmana abans del venciment.</li>
+</ul>
+</div></li>
+<li class="video" id="v-nza_usZsw1A"><input type="checkbox" class="watch" data-key="watch-nza_usZsw1A" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=nza_usZsw1A">Asignaciones: Por qué te ejercen un contrato y por qué NO</a><span class="vmeta"><span class="dur">19 min</span><span class="year">2023</span><span class="lvl lvl-principiant">principiant</span></span> T'assignen quan el valor extrínsec s'esgota, no quan l'acció toca l'strike.<ul>
+<li><a class="ts" href="https://youtu.be/nza_usZsw1A?t=207">03:27</a> El control de l'exercici és del comprador.</li>
+<li><a class="ts" href="https://youtu.be/nza_usZsw1A?t=548">09:08</a> Cas real: ha tocat l'strike i no m'han assignat.</li>
+<li><a class="ts" href="https://youtu.be/nza_usZsw1A?t=884">14:44</a> El risc de dividend en calls curtes ITM.</li>
+</ul>
+</div></li>
+<li class="video" id="v-ggcU8r63xNE"><input type="checkbox" class="watch" data-key="watch-ggcU8r63xNE" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=ggcU8r63xNE">Ejercicio Europeo vs Americano</a><span class="vmeta"><span class="dur">11 min</span><span class="year">2023</span><span class="lvl lvl-principiant">principiant</span></span> L'estil d'exercici el fixa l'actiu, no el país: índexs europeus, accions i ETF americans.<ul>
+<li><a class="ts" href="https://youtu.be/ggcU8r63xNE?t=133">02:13</a> Europeu només al venciment, americà en qualsevol moment.</li>
+<li><a class="ts" href="https://youtu.be/ggcU8r63xNE?t=262">04:22</a> Els índexs es liquiden en efectiu.</li>
+</ul>
+</div></li>
+<li class="video" id="v-v-LiVXMHLyc"><input type="checkbox" class="watch" data-key="watch-v-LiVXMHLyc" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=v-LiVXMHLyc">Opciones Call y Put: La razón #1 por la que revientan las cuentas</a><span class="vmeta"><span class="dur">47 min</span><span class="year">2026</span><span class="lvl lvl-intermedi">intermedi</span></span> El contrapunt per veure quan ja es domina el bàsic: per què comprar calls i puts soltes acaba malament i què vol dir ser la casa.<ul>
+<li><a class="ts" href="https://youtu.be/v-LiVXMHLyc?t=615">10:15</a> La triple predicció: direcció, magnitud i temps.</li>
+<li><a class="ts" href="https://youtu.be/v-LiVXMHLyc?t=988">16:28</a> La theta com un parquímetre.</li>
+<li><a class="ts" href="https://youtu.be/v-LiVXMHLyc?t=1040">17:20</a> La implosió de volatilitat després de resultats.</li>
+<li><a class="ts" href="https://youtu.be/v-LiVXMHLyc?t=1692">28:12</a> Comprar amb estructura: spreads i risc definit.</li>
+<li><a class="ts" href="https://youtu.be/v-LiVXMHLyc?t=2394">39:54</a> Checklist de supervivència en cinc punts.</li>
+</ul>
+</div></li>
+</ol>
+<p><strong>Vídeos complementaris.</strong> <a href="https://www.youtube.com/watch?v=tWKA5GNVsXU">OPCIONES CALL Y PUT PARA PRINCIPIANTES</a> (38 min, 2020), <a href="https://www.youtube.com/watch?v=3qtSmng4pwk">Opciones CALL - Tutorial Completo</a> (21 min, 2020) i <a href="https://www.youtube.com/watch?v=wZe7EUOep-o">Opciones PUT - Tutorial Completo</a> (21 min, 2020) repeteixen els fonaments amb exemples de bròquer (American Airlines, Bank of America); el més útil és la taula comprador contra venedor de la put a <a class="ts" href="https://youtu.be/wZe7EUOep-o?t=466">07:46</a>. <a href="https://www.youtube.com/watch?v=UvTKGfnkFEk">¿Piensas que las OPCIONES son RIESGOSAS?</a> (13 min, 2020) i <a href="https://www.youtube.com/watch?v=x4JSCIXkU28">Cómo PERDER Dinero con Opciones (5 razones)</a> (16 min, 2021) tracten la mentalitat: la regla de no arriscar més del 5 % del compte és a <a class="ts" href="https://youtu.be/x4JSCIXkU28?t=312">05:12</a>. El vídeo sobre nivells d'opcions al bròquer (<a href="https://www.youtube.com/watch?v=CmFPDqUcfMo">Niveles de Opciones en tu Broker</a>, 9 min, 2021) no té transcripció disponible; la idea apareix també a <a class="ts" href="https://youtu.be/7SPmn8Eq2fw?t=442">07:22</a> del vídeo de venciments.</p>
+<p class="idea"><strong>Idea clau.</strong> Cada contracte té un comprador que paga per un dret i un venedor que cobra per una obligació; el canal ensenya a ser el venedor, perquè el temps i la probabilitat juguen a favor seu.</p></section><section id="modul-2" class="chapter" data-videos="11"><header class="chead"><p class="eyebrow">Mòdul 2</p><h2>Les gregues: delta, gamma, theta i vega</h2><p class="progress" data-for="modul-2" hidden></p></header><p>Les gregues no mouen l'acció: mesuren com el preu de l'opció reacciona al preu, al temps i a la volatilitat, i són idèntiques a qualsevol bròquer.</p>
+<p><strong>Conceptes bàsics.</strong> El preu d'una opció surt d'un model (Black-Scholes) amb el preu de l'acció, el temps fins al venciment, la volatilitat implícita i els tipus d'interès. La <strong>delta</strong> és el canvi del preu de l'opció per cada dòlar de l'acció: les calls van de 0 a 1, les puts de 0 a -1, una acció té delta 1. Una opció at the money té delta 0,50 (com llançar una moneda) i la delta també es llegeix com la probabilitat d'acabar in the money: delta 0,20 vol dir un 20 %. En una combinació les deltes se sumen pota a pota: positiva és alcista, negativa baixista, prop de zero vol dir operar un rang. La <strong>gamma</strong> és l'acceleració de la delta (si la delta és el velocímetre, la gamma és el pedal): és màxima at the money i a prop del venciment, i d'aquí el gamma risk de l'última setmana, quan un moviment petit canvia la delta de cop. La <strong>theta</strong> és el que l'opció perd cada dia pel pas del temps: negativa per al comprador, positiva per al venedor. Té poc impacte per sobre dels 90-120 dies, s'accelera dins dels 60 i cau gairebé en vertical els últims 30, per això el canal ven entre 45 i 60 dies i tanca al 50 % del benefici o als 21 dies (regla 50/21). La <strong>vega</strong> és el canvi del preu per cada 1 % de volatilitat implícita: el venedor vol volatilitat alta. La volatilitat implícita és una desviació estàndard: una acció a 50 amb IV del 20 % hauria de quedar entre 40 i 60 el 68 % del temps.</p>
+<p>Tema avançat del canal: el <strong>gamma exposure (GEX)</strong> dels dealers. Qui està a l'altre costat de cada operació no aposta direcció i es cobreix comprant o venent l'actiu. Amb GEX positiu el mercat es comporta com un amortidor (reversió a la mitjana, bo per a iron condors i credit spreads); amb GEX negatiu, com un accelerador (ruptures violentes). El mapa inclou call wall, put wall i gamma flip. És posicionament, no un senyal de compra o venda.</p>
+<p><strong>Vídeos del mòdul (en ordre recomanat).</strong></p>
+<ol>
+<li class="video" id="v-eHWvvWHo3E0"><input type="checkbox" class="watch" data-key="watch-eHWvvWHo3E0" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=eHWvvWHo3E0">Precios de las Opciones Financieras - Griegos / The Greeks - Mecánica de Opciones</a><span class="vmeta"><span class="dur">38 min</span><span class="year">2020</span><span class="lvl lvl-principiant">principiant</span></span> Totes les gregues alhora, situades dins de la prima i llegides a la cadena d'opcions de tres bròquers.<ul>
+<li><a class="ts" href="https://youtu.be/eHWvvWHo3E0?t=34">00:34</a> Black-Scholes i les variables del preu.</li>
+<li><a class="ts" href="https://youtu.be/eHWvvWHo3E0?t=136">02:16</a> Valor intrínsec i extrínsec: la galleda amb el forat.</li>
+<li><a class="ts" href="https://youtu.be/eHWvvWHo3E0?t=803">13:23</a> Lectura de les gregues d'un contracte real de SPY.</li>
+<li><a class="ts" href="https://youtu.be/eHWvvWHo3E0?t=1064">17:44</a> Delta amb exemples i càlcul del nou preu.</li>
+<li><a class="ts" href="https://youtu.be/eHWvvWHo3E0?t=1720">28:40</a> Theta i la corba dels últims 30 dies.</li>
+<li><a class="ts" href="https://youtu.be/eHWvvWHo3E0?t=2081">34:41</a> Vega: l'huracà i l'assegurança.</li>
+</ul>
+</div></li>
+<li class="video" id="v-CaRlPcRGvoo"><input type="checkbox" class="watch" data-key="watch-CaRlPcRGvoo" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=CaRlPcRGvoo">DELTA explicado - Precio de las OPCIONES</a><span class="vmeta"><span class="dur">17 min</span><span class="year">2020</span><span class="lvl lvl-principiant">principiant</span></span> Delta com a sensibilitat, com a probabilitat i com a eina per cobrir una cartera amb covered calls.<ul>
+<li><a class="ts" href="https://youtu.be/CaRlPcRGvoo?t=105">01:45</a> Definició i rangs de delta.</li>
+<li><a class="ts" href="https://youtu.be/CaRlPcRGvoo?t=210">03:30</a> Delta com a probabilitat d'acabar in the money.</li>
+<li><a class="ts" href="https://youtu.be/CaRlPcRGvoo?t=260">04:20</a> Cadena real: at the money és 0,50, com llançar una moneda.</li>
+<li><a class="ts" href="https://youtu.be/CaRlPcRGvoo?t=465">07:45</a> Cobertura: 100 accions més una call venuda deixen delta neta 0,62.</li>
+<li><a class="ts" href="https://youtu.be/CaRlPcRGvoo?t=747">12:27</a> Error comú: no mirar delta i theta juntes.</li>
+</ul>
+</div></li>
+<li class="video" id="v-pwNFKrWd7So"><input type="checkbox" class="watch" data-key="watch-pwNFKrWd7So" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=pwNFKrWd7So">Pérdida de valor de las Opciones - THETA - Cómo evadir el impacto</a><span class="vmeta"><span class="dur">14 min</span><span class="year">2020</span><span class="lvl lvl-principiant">principiant</span></span> Per què les opcions perden valor cada dia i per què el venedor ven entre 45 i 60 dies.<ul>
+<li><a class="ts" href="https://youtu.be/pwNFKrWd7So?t=154">02:34</a> Les opcions són un actiu depreciable.</li>
+<li><a class="ts" href="https://youtu.be/pwNFKrWd7So?t=258">04:18</a> La corba del decaïment: 120, 60 i 30 dies.</li>
+<li><a class="ts" href="https://youtu.be/pwNFKrWd7So?t=387">06:27</a> Netflix: 72 $ al dia només per dormir amb la posició.</li>
+<li><a class="ts" href="https://youtu.be/pwNFKrWd7So?t=621">10:21</a> L'acció torna al mateix preu i la posició ha perdut valor.</li>
+</ul>
+</div></li>
+<li class="video" id="v-c2djr-97M-o"><input type="checkbox" class="watch" data-key="watch-c2djr-97M-o" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=c2djr-97M-o">GAMMA explicado - Precios de las Opciones</a><span class="vmeta"><span class="dur">15 min</span><span class="year">2020</span><span class="lvl lvl-principiant">principiant</span></span> D'on surt el creixement exponencial de les opcions i què és el gamma risk.<ul>
+<li><a class="ts" href="https://youtu.be/c2djr-97M-o?t=102">01:42</a> Definició: la taxa de canvi de la delta.</li>
+<li><a class="ts" href="https://youtu.be/c2djr-97M-o?t=335">05:35</a> Cadena de Bank of America la setmana de venciment.</li>
+<li><a class="ts" href="https://youtu.be/c2djr-97M-o?t=618">10:18</a> Delta és la velocitat, gamma l'acceleració.</li>
+<li><a class="ts" href="https://youtu.be/c2djr-97M-o?t=643">10:43</a> Gamma a prop del venciment contra a un any: el gamma risk.</li>
+</ul>
+</div></li>
+<li class="video" id="v-vWtfQjKG9_g"><input type="checkbox" class="watch" data-key="watch-vWtfQjKG9_g" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=vWtfQjKG9_g">VEGA explicado - Implied Volatility</a><span class="vmeta"><span class="dur">21 min</span><span class="year">2020</span><span class="lvl lvl-intermedi">intermedi</span></span> Vega i, sobretot, la volatilitat implícita com a desviació estàndard que el mercat posa en preu.<ul>
+<li><a class="ts" href="https://youtu.be/vWtfQjKG9_g?t=130">02:10</a> Definició de vega.</li>
+<li><a class="ts" href="https://youtu.be/vWtfQjKG9_g?t=515">08:35</a> La campana de Gauss i el 68 %.</li>
+<li><a class="ts" href="https://youtu.be/vWtfQjKG9_g?t=617">10:17</a> Acció a 50 amb IV 20 %: rang 40-60.</li>
+<li><a class="ts" href="https://youtu.be/vWtfQjKG9_g?t=902">15:02</a> SPY: càlcul del rang anual esperat.</li>
+</ul>
+</div></li>
+<li class="video" id="v-_jNpSidWzmw"><input type="checkbox" class="watch" data-key="watch-_jNpSidWzmw" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=_jNpSidWzmw">El Secreto de la Venta de las Opciones: Theta</a><span class="vmeta"><span class="dur">11 min</span><span class="year">2023</span><span class="lvl lvl-principiant">principiant</span></span> El venedor només cobra el valor extrínsec, i per això pot vendre un strike per sota del preu de compra i guanyar.<ul>
+<li><a class="ts" href="https://youtu.be/_jNpSidWzmw?t=213">03:33</a> Taula: acció 50, strike 45, prima 5,50.</li>
+<li><a class="ts" href="https://youtu.be/_jNpSidWzmw?t=339">05:39</a> Exemple Apple: vendre la call 170 amb l'acció a 174.</li>
+</ul>
+</div></li>
+<li class="video" id="v-wpfAHweF_eE"><input type="checkbox" class="watch" data-key="watch-wpfAHweF_eE" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=wpfAHweF_eE">Comprador de Opciones - No pagues el Theta</a><span class="vmeta"><span class="dur">16 min</span><span class="year">2023</span><span class="lvl lvl-intermedi">intermedi</span></span> Si compres, finança la theta amb un vertical: la put 404 de SPY a 1,38 $ contra el spread 404/402 a 0,69 $.<ul>
+<li><a class="ts" href="https://youtu.be/wpfAHweF_eE?t=53">00:53</a> Per què l'acció va a favor i el contracte no guanya.</li>
+<li><a class="ts" href="https://youtu.be/wpfAHweF_eE?t=602">10:02</a> Vendre la put 402 alhora: la meitat de cost.</li>
+<li><a class="ts" href="https://youtu.be/wpfAHweF_eE?t=817">13:37</a> Escenari pessimista: perdre 69 $ en lloc de 138 $.</li>
+</ul>
+</div></li>
+<li class="video" id="v-rPptGEJCeTo"><input type="checkbox" class="watch" data-key="watch-rPptGEJCeTo" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=rPptGEJCeTo">Qué pasa con los Deltas cuando combinamos contratos</a><span class="vmeta"><span class="dur">11 min</span><span class="year">2024</span><span class="lvl lvl-intermedi">intermedi</span></span> Les gregues se sumen pota a pota: el signe de la delta neta diu si la posició és alcista, baixista o de rang.<ul>
+<li><a class="ts" href="https://youtu.be/rPptGEJCeTo?t=185">03:05</a> Vertical: 0,54 menys 0,42 són 12 deltes.</li>
+<li><a class="ts" href="https://youtu.be/rPptGEJCeTo?t=265">04:25</a> Iron butterfly amb delta plana.</li>
+<li><a class="ts" href="https://youtu.be/rPptGEJCeTo?t=393">06:33</a> La mateixa suma per a theta, gamma i vega.</li>
+</ul>
+</div></li>
+<li class="video" id="v-z1HNxPMRFV0"><input type="checkbox" class="watch" data-key="watch-z1HNxPMRFV0" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=z1HNxPMRFV0">Gamma Risk En Opciones | La Estrategia De Salida Que Funciona</a><span class="vmeta"><span class="dur">8 min</span><span class="year">2026</span><span class="lvl lvl-intermedi">intermedi</span></span> La regla 50/21 com a sortida: tancar al 50 % del benefici o als 21 dies.<ul>
+<li><a class="ts" href="https://youtu.be/z1HNxPMRFV0?t=131">02:11</a> El velocímetre i el pedal.</li>
+<li><a class="ts" href="https://youtu.be/z1HNxPMRFV0?t=207">03:27</a> Gamma 0,02 a 45 dies contra 0,15 a 2 dies.</li>
+<li><a class="ts" href="https://youtu.be/z1HNxPMRFV0?t=259">04:19</a> Regla 50 i regla 21.</li>
+</ul>
+</div></li>
+<li class="video" id="v-lWNJJBzD2ak"><input type="checkbox" class="watch" data-key="watch-lWNJJBzD2ak" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=lWNJJBzD2ak">El Motor Invisible Del Mercado - Gamma Exposure</a><span class="vmeta"><span class="dur">40 min</span><span class="year">2026</span><span class="lvl lvl-avancat">avançat</span></span> Què fan els dealers a l'altre costat de cada operació i per què el seu hedging mou el mercat a curt termini.<ul>
+<li><a class="ts" href="https://youtu.be/lWNJJBzD2ak?t=131">02:11</a> El dealer no aposta direcció, gestiona risc.</li>
+<li><a class="ts" href="https://youtu.be/lWNJJBzD2ak?t=846">14:06</a> Definició de GEX: amortidor o accelerador.</li>
+<li><a class="ts" href="https://youtu.be/lWNJJBzD2ak?t=1565">26:05</a> Murs, imants i gamma flip.</li>
+<li><a class="ts" href="https://youtu.be/lWNJJBzD2ak?t=1853">30:53</a> Estratègies per a cada règim.</li>
+</ul>
+</div></li>
+<li class="video" id="v-g9ROQq4XAhI"><input type="checkbox" class="watch" data-key="watch-g9ROQq4XAhI" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=g9ROQq4XAhI">GEX: El mapa. Niveles Gamma, Muros y Flip</a><span class="vmeta"><span class="dur">24 min</span><span class="year">2026</span><span class="lvl lvl-avancat">avançat</span></span> Versió pràctica amb captures reals del SPX: cinc dades per saber si el terreny del dia és sòlid o relliscós.<ul>
+<li><a class="ts" href="https://youtu.be/g9ROQq4XAhI?t=134">02:14</a> Carril verd i carril vermell.</li>
+<li><a class="ts" href="https://youtu.be/g9ROQq4XAhI?t=424">07:04</a> Les cinc targetes: preu, net GEX, flip, put wall i call wall.</li>
+<li><a class="ts" href="https://youtu.be/g9ROQq4XAhI?t=1313">21:53</a> Tres coses que el GEX no diu.</li>
+</ul>
+</div></li>
+</ol>
+<p><strong>Vídeo complementari.</strong> <a href="https://www.youtube.com/watch?v=A96b2j1siKE">Los Secretos de los Greeks que los Brokers No Te Dicen</a> (27 min, 2025, principiant): entrevista amb un formador de l'Options Industry Council (el braç educatiu de l'Options Clearing Corporation) que explica delta, gamma i theta sense matemàtiques, amb el tauler del cotxe com a metàfora. Minuts clau: <a class="ts" href="https://youtu.be/A96b2j1siKE?t=449">07:29</a> les gregues com el salpicador del cotxe (delta velocitat, gamma acceleració, theta desintegració); <a class="ts" href="https://youtu.be/A96b2j1siKE?t=606">10:06</a> els tres grups de delta (dins del diner prop de 100, al diner prop de 50, fora del diner prop de 0); <a class="ts" href="https://youtu.be/A96b2j1siKE?t=761">12:41</a> la delta és dinàmica, com la velocitat; <a class="ts" href="https://youtu.be/A96b2j1siKE?t=997">16:37</a> gamma alta és un cotxe de Fórmula 1, gamma baixa un camió; <a class="ts" href="https://youtu.be/A96b2j1siKE?t=1153">19:13</a> la theta corre per dia natural, també el cap de setmana; <a class="ts" href="https://youtu.be/A96b2j1siKE?t=1231">20:31</a> call i put del mateix strike tenen la mateixa theta perquè només decau el valor extrínsec; <a class="ts" href="https://youtu.be/A96b2j1siKE?t=1359">22:39</a> la theta s'accelera cap al venciment, com els corredors al final de la cursa.</p>
+<p class="idea"><strong>Idea clau.</strong> La delta diu quant i amb quina probabilitat, la theta diu qui cobra el temps i la gamma diu quan la posició es torna perillosa: per al venedor, ven a 45-60 dies, tanca al 50 % del benefici o als 21 dies.</p></section><section id="modul-3" class="chapter" data-videos="4"><header class="chead"><p class="eyebrow">Mòdul 3</p><h2>Volatilitat implícita i IV Rank</h2><p class="progress" data-for="modul-3" hidden></p></header><p>La idea central del canal: el preu d'una opció depèn menys d'on va l'acció que de la volatilitat implícita, i és aquesta la que dicta quina estratègia toca.</p>
+<p><strong>Conceptes bàsics.</strong> La volatilitat implícita (IV) és el moviment que el mercat espera de l'actiu i que ja va incorporat al preu dels contractes: diu quant es pot moure, no cap a on. Es llegeix com una desviació estàndard: una acció a 50 $ amb IV del 20 % té un rang esperat de ±10 $ aproximadament el 68 % del temps. La IV sola no serveix per comparar actius (un 30 % és altíssim per a Coca-Cola i baixíssim per a Tesla), per això s'usa l'IV Rank: situa la IV actual dins del mínim i el màxim dels darrers 365 dies en una escala de 0 a 100. Regla de l'autor: IV Rank per sobre de 50 vol dir opcions cares (toca vendre prima: covered calls, cash secured puts, credit spreads, iron condors); per sota de 50, opcions barates (toca comprar o fer debit spreads, diagonals i poor man's covered call). El VIX és la mateixa idea aplicada a tot el mercat: la IV de les opcions de l'S&amp;P 500 a 30 dies, expressada anualitzada. Dividint-lo per l'arrel de 252 s'obté el moviment diari esperat (VIX a 32 vol dir ±2 % al dia). El volatility crush és l'esclafament de la IV just després d'un esdeveniment com els resultats trimestrals: qui ha comprat una call abans pot perdre diners encara que l'acció pugi, i qui ha venut prima guanya de cop.</p>
+<p><strong>Vídeos del mòdul (en ordre recomanat).</strong></p>
+<ol>
+<li class="video" id="v-gC2J7nVke54"><input type="checkbox" class="watch" data-key="watch-gC2J7nVke54" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=gC2J7nVke54">Cómo saber si un Contrato de Opción está CARO o BARATO. IV Rank Explicado</a><span class="vmeta"><span class="dur">11 min</span><span class="year">2022</span><span class="lvl lvl-principiant">principiant</span></span> Defineix l'IV Rank amb l'exemple de Coca-Cola (rang 30-50 %, IV actual 40 % dona IV Rank 50) i mostra com consultar-lo a Barchart.<ul>
+<li><a class="ts" href="https://youtu.be/gC2J7nVke54?t=134">02:14</a> Definició de l'IV Rank: IV actual respecte al màxim i mínim de l'any, escala 0-100.</li>
+<li><a class="ts" href="https://youtu.be/gC2J7nVke54?t=239">03:59</a> Per què no es poden comparar les IV de dos actius diferents.</li>
+<li><a class="ts" href="https://youtu.be/gC2J7nVke54?t=317">05:17</a> Exemple numèric amb Coca-Cola.</li>
+<li><a class="ts" href="https://youtu.be/gC2J7nVke54?t=367">06:07</a> Excepcions: IV Rank negatiu o superior a 100 en nous mínims o màxims anuals.</li>
+<li><a class="ts" href="https://youtu.be/gC2J7nVke54?t=546">09:06</a> Regla general: més de 50 vendre, menys de 50 comprar, amb exemples reals.</li>
+</ul>
+</div></li>
+<li class="video" id="v-UcvIjrrmwVI"><input type="checkbox" class="watch" data-key="watch-UcvIjrrmwVI" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=UcvIjrrmwVI">Compré un CALL, subió la Acción y perdí dinero ¿Por Qué? Volatility Crush Explicado</a><span class="vmeta"><span class="dur">9 min</span><span class="year">2024</span><span class="lvl lvl-principiant">principiant</span></span> Gravat en directe el dia de resultats de Nvidia: amb la IV al 140 %, l'acció puja un 3 % i les opcions comprades perden igualment, mentre l'iron condor venut passa a guanyar.<ul>
+<li><a class="ts" href="https://youtu.be/UcvIjrrmwVI?t=51">00:51</a> Definició del volatility crush.</li>
+<li><a class="ts" href="https://youtu.be/UcvIjrrmwVI?t=103">01:43</a> Obertura del mercat: la IV es desploma en segons.</li>
+<li><a class="ts" href="https://youtu.be/UcvIjrrmwVI?t=180">03:00</a> Per què es perd comprant calls encara que l'acció pugi.</li>
+<li><a class="ts" href="https://youtu.be/UcvIjrrmwVI?t=462">07:42</a> Vendre contractes cars i recomprar-los barats.</li>
+</ul>
+</div></li>
+<li class="video" id="v-L2gl1EY5UGo"><input type="checkbox" class="watch" data-key="watch-L2gl1EY5UGo" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=L2gl1EY5UGo">VIX: Volatilidad del S&amp;P 500 - Qué nos dice, cómo Calcularlo y para qué SIRVE</a><span class="vmeta"><span class="dur">25 min</span><span class="year">2022</span><span class="lvl lvl-intermedi">intermedi</span></span> Què és el VIX, com es construeix i com desanualitzar-lo per saber el moviment diari, setmanal i mensual esperat de l'S&amp;P 500.<ul>
+<li><a class="ts" href="https://youtu.be/L2gl1EY5UGo?t=55">00:55</a> Què mesura el VIX i per què es diu l'índex de la por.</li>
+<li><a class="ts" href="https://youtu.be/L2gl1EY5UGo?t=597">09:57</a> La IV com a desviació estàndard: exemple de 50 $ amb IV 20 %.</li>
+<li><a class="ts" href="https://youtu.be/L2gl1EY5UGo?t=904">15:04</a> Fórmules per desanualitzar: arrel de 252 (diari), 52 (setmanal), 12 (mensual).</li>
+<li><a class="ts" href="https://youtu.be/L2gl1EY5UGo?t=1087">18:07</a> Càlcul en directe amb el VIX a 32: ±2 % al dia.</li>
+<li><a class="ts" href="https://youtu.be/L2gl1EY5UGo?t=1295">21:35</a> Aplicació: on posar els strikes d'un iron condor sobre SPX.</li>
+</ul>
+</div></li>
+<li class="video" id="v-MWmaUXG1LtQ"><input type="checkbox" class="watch" data-key="watch-MWmaUXG1LtQ" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=MWmaUXG1LtQ">La estrategia Correcta con Opciones - Volatilidad Implícita - IV Rank</a><span class="vmeta"><span class="dur">36 min</span><span class="year">2026</span><span class="lvl lvl-intermedi">intermedi</span></span> Classe de síntesi: el mercat dicta l'estratègia, i l'indicador que la dicta és l'IV Rank. Acaba amb un checklist de quatre passos.<ul>
+<li><a class="ts" href="https://youtu.be/MWmaUXG1LtQ?t=193">03:13</a> No imposem una estratègia al mercat; l'analogia de l'esquiador i la neu.</li>
+<li><a class="ts" href="https://youtu.be/MWmaUXG1LtQ?t=478">07:58</a> IV Rank i IV percentile amb exemples d'accions cares i barates.</li>
+<li><a class="ts" href="https://youtu.be/MWmaUXG1LtQ?t=738">12:18</a> Taula d'exemples: SPY, Apple, Lululemon, Cisco i Tesla.</li>
+<li><a class="ts" href="https://youtu.be/MWmaUXG1LtQ?t=1251">20:51</a> Estratègies per a IV alta: strangles, iron condors, credit spreads, naked puts.</li>
+<li><a class="ts" href="https://youtu.be/MWmaUXG1LtQ?t=1584">26:24</a> Estratègies per a IV baixa: debit spreads, diagonals, poor man's covered call.</li>
+<li><a class="ts" href="https://youtu.be/MWmaUXG1LtQ?t=1762">29:22</a> Filtres finals: probabilitat de benefici entre 60 i 75 % i retorn sobre capital.</li>
+<li><a class="ts" href="https://youtu.be/MWmaUXG1LtQ?t=1943">32:23</a> Checklist: actiu líquid, diagnòstic d'IV Rank, estratègia, validació.</li>
+</ul>
+</div></li>
+</ol>
+<p class="idea"><strong>Idea clau.</strong> Primer mira l'IV Rank i després tria l'estratègia: amb IV alta vens prima, amb IV baixa compres o fas spreads de dèbit, i mai compres calls o puts just abans de resultats sense saber quanta volatilitat estàs pagant.</p></section><section id="modul-4" class="chapter" data-videos="6"><header class="chead"><p class="eyebrow">Mòdul 4</p><h2>Probabilitat i mètode: POP, regla 30/30/45 i els 5 pilars</h2><p class="progress" data-for="modul-4" hidden></p></header><p>El mercat no paga tenir raó, paga una estructura matemàtica repetida: aquest mòdul és el cor del mètode del canal.</p>
+<p><strong>Conceptes bàsics.</strong> La probabilitat de benefici (POP) és la probabilitat que l'operació acabi amb almenys un cèntim de guany al venciment. Surt del mateix model que les gregues i depèn sobretot de la volatilitat implícita. Un POP del 68 % no parla de la propera operació sinó de 68 de cada 100: els principiants operen esdeveniments, els professionals operen distribucions. El comprador d'opcions té sempre un POP per sota del 50 %; el venedor d'una put fora del diner se situa entre el 60 i el 80 %. Però POP alt no és risc baix: cal el valor esperat (POP per guany menys la resta per pèrdua). Un 90 % de POP arriscant 900 per guanyar 100 té valor esperat zero. La delta serveix d'aproximació: delta 0,30 vol dir prop del 70 % de probabilitat d'acabar fora del diner. La regla 30/30/45 del laboratori del canal combina RSI a 30 o menys (esgotament), delta 0,30 per a la put venuda i 45 dies fins al venciment; quan coincideixen, l'autor estima entre un 75 i un 85 % de probabilitat d'èxit.</p>
+<p>Els 5 pilars de la rendibilitat: mida (de l'1 al 5 % del capital per operació, idealment 1 a 2 %), alta probabilitat (operar al voltant del 70 %, fora del diner), liquiditat (el spread entre compra i venda és un impost invisible; centrar-se en els 80-100 actius més líquids), estratègia segons la volatilitat (alta: vendre; baixa: comprar) i freqüència (llei dels grans nombres). Regla del tot o res: quatre pilars de cinc acaben en pèrdua. Per a comptes petits (menys de 25.000 $) hi afegeix: mai posicions nues (només risc definit), vendre amb IV Rank per sobre de 50, i la regla d'or: si l'operació és massa gran per al teu compte, no la facis.</p>
+<p><strong>Vídeos del mòdul (en ordre recomanat).</strong></p>
+<ol>
+<li class="video" id="v-3dtSeHmqmfA"><input type="checkbox" class="watch" data-key="watch-3dtSeHmqmfA" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=3dtSeHmqmfA">Cómo Generar Ingresos Consistentes Operando Opciones | Los 5 Pilares de la Rentabilidad</a><span class="vmeta"><span class="dur">45 min</span><span class="year">2026</span><span class="lvl lvl-principiant">principiant</span></span> El marc complet: mida, probabilitat, liquiditat, volatilitat i freqüència, amb xifres per mida de compte.<ul>
+<li><a class="ts" href="https://youtu.be/3dtSeHmqmfA?t=134">02:14</a> Els cinc pilars com a sistema: si en treus un, l'edifici cau.</li>
+<li><a class="ts" href="https://youtu.be/3dtSeHmqmfA?t=800">13:20</a> Regla de mida: 1 a 5 % per operació segons el compte.</li>
+<li><a class="ts" href="https://youtu.be/3dtSeHmqmfA?t=1009">16:49</a> La distribució normal i l'objectiu del 70 %.</li>
+<li><a class="ts" href="https://youtu.be/3dtSeHmqmfA?t=1245">20:45</a> Càlcul del slippage: SPY contra Nike.</li>
+<li><a class="ts" href="https://youtu.be/3dtSeHmqmfA?t=1591">26:31</a> IV alta vendre, IV baixa comprar.</li>
+<li><a class="ts" href="https://youtu.be/3dtSeHmqmfA?t=2082">34:42</a> La llei dels grans nombres i el casino.</li>
+<li><a class="ts" href="https://youtu.be/3dtSeHmqmfA?t=2391">39:51</a> Regla del tot o res.</li>
+</ul>
+</div></li>
+<li class="video" id="v-TPpdBT7lpaY"><input type="checkbox" class="watch" data-key="watch-TPpdBT7lpaY" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=TPpdBT7lpaY">Estrategias de Opciones para cuentas pequeñas - Opciones para principiantes</a><span class="vmeta"><span class="dur">52 min</span><span class="year">2026</span><span class="lvl lvl-principiant">principiant</span></span> El mateix marc traduït a comptes de 500 a 25.000 $ i a la regla del 5 %.<ul>
+<li><a class="ts" href="https://youtu.be/TPpdBT7lpaY?t=337">05:37</a> Definició de compte petit.</li>
+<li><a class="ts" href="https://youtu.be/TPpdBT7lpaY?t=597">09:57</a> El temple: quatre pilars i el sostre.</li>
+<li><a class="ts" href="https://youtu.be/TPpdBT7lpaY?t=931">15:31</a> El percentatge de risc com a unitat de mesura.</li>
+<li><a class="ts" href="https://youtu.be/TPpdBT7lpaY?t=1170">19:30</a> Regla del 5 %: ideal 1-2 %, tolerable 3-5 %, perillós per sobre.</li>
+<li><a class="ts" href="https://youtu.be/TPpdBT7lpaY?t=1426">23:46</a> El dilema dels 5.000 $ i el vertical de SPY.</li>
+<li><a class="ts" href="https://youtu.be/TPpdBT7lpaY?t=1681">28:01</a> Never naked: només risc definit.</li>
+<li><a class="ts" href="https://youtu.be/TPpdBT7lpaY?t=2515">41:55</a> Regla d'or: si és massa gran per al teu compte, no ho facis.</li>
+</ul>
+</div></li>
+<li class="video" id="v-PhcKSMWn2MA"><input type="checkbox" class="watch" data-key="watch-PhcKSMWn2MA" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=PhcKSMWn2MA">Deja de Adivinar: Así se Gana con Probabilidad Real - POP</a><span class="vmeta"><span class="dur">39 min</span><span class="year">2026</span><span class="lvl lvl-intermedi">intermedi</span></span> Monogràfic sobre el POP i la trampa del POP alt sense valor esperat.<ul>
+<li><a class="ts" href="https://youtu.be/PhcKSMWn2MA?t=235">03:55</a> Definició exacta del POP.</li>
+<li><a class="ts" href="https://youtu.be/PhcKSMWn2MA?t=386">06:26</a> Un 68 % no és la propera operació, són 68 de cada 100.</li>
+<li><a class="ts" href="https://youtu.be/PhcKSMWn2MA?t=826">13:46</a> Comprador sota el 50 %, venedor entre 60 i 80 %.</li>
+<li><a class="ts" href="https://youtu.be/PhcKSMWn2MA?t=1082">18:02</a> Fórmula del valor esperat i la trampa del 90 %.</li>
+<li><a class="ts" href="https://youtu.be/PhcKSMWn2MA?t=1320">22:00</a> L'estudi d'Option Alpha amb més d'un milió d'operacions.</li>
+<li><a class="ts" href="https://youtu.be/PhcKSMWn2MA?t=1814">30:14</a> Demostració amb Nvidia: pujar el POP del 39 al 49 %.</li>
+</ul>
+</div></li>
+<li class="video" id="v-rE5v_a1jRpw"><input type="checkbox" class="watch" data-key="watch-rE5v_a1jRpw" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=rE5v_a1jRpw">La Ventaja Estadística que los Traders Ignoran. Fórmula 30/30/45</a><span class="vmeta"><span class="dur">9 min</span><span class="year">2026</span><span class="lvl lvl-principiant">principiant</span></span> RSI a 30, delta 0,30 i 45 dies: tres filtres que inclinen l'estadística a favor.<ul>
+<li><a class="ts" href="https://youtu.be/rE5v_a1jRpw?t=106">01:46</a> Els tres pilars de la fórmula.</li>
+<li><a class="ts" href="https://youtu.be/rE5v_a1jRpw?t=286">04:46</a> Delta 30 marca un 70 %; combinats, 75 a 85 %.</li>
+<li><a class="ts" href="https://youtu.be/rE5v_a1jRpw?t=336">05:36</a> Sempre cal pla de sortida.</li>
+</ul>
+</div></li>
+<li class="video" id="v-i0bvpa8oal4"><input type="checkbox" class="watch" data-key="watch-i0bvpa8oal4" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=i0bvpa8oal4">Cash Secured Put Delta 60 - Paciencia vs Dinero Rápido</a><span class="vmeta"><span class="dur">13 min</span><span class="year">2026</span><span class="lvl lvl-intermedi">intermedi</span></span> Backtest d'un any amb Apple: el problema no és l'estratègia, és el trader que la canvia en el primer mal període.<ul>
+<li><a class="ts" href="https://youtu.be/i0bvpa8oal4?t=230">03:50</a> Regles del backtest.</li>
+<li><a class="ts" href="https://youtu.be/i0bvpa8oal4?t=282">04:42</a> 170.000 $ d'exposició contra 7 milions en dividends.</li>
+<li><a class="ts" href="https://youtu.be/i0bvpa8oal4?t=434">07:14</a> El punt feble és el trader.</li>
+</ul>
+</div></li>
+<li class="video" id="v-Ejkif6-rvcc"><input type="checkbox" class="watch" data-key="watch-Ejkif6-rvcc" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=Ejkif6-rvcc">¿100% de éxito en el largo plazo? Probamos la teoría</a><span class="vmeta"><span class="dur">13 min</span><span class="year">2026</span><span class="lvl lvl-intermedi">intermedi</span></span> Backtests de cinc anys amb or, utilities i SPY: expectativa positiva (56 a 65 % d'encert), però el 100 % és una hipòtesi pendent.<ul>
+<li><a class="ts" href="https://youtu.be/Ejkif6-rvcc?t=161">02:41</a> Regles: take profit i stop al 50 % de la prima.</li>
+<li><a class="ts" href="https://youtu.be/Ejkif6-rvcc?t=394">06:34</a> SPY amb put credit spread delta 50/40.</li>
+<li><a class="ts" href="https://youtu.be/Ejkif6-rvcc?t=622">10:22</a> La hipòtesi del 100 % i com testar-la.</li>
+</ul>
+</div></li>
+</ol>
+<p class="idea"><strong>Idea clau.</strong> Defineix el risc abans de mirar el POP, opera al voltant del 70 % amb valor esperat positiu, i repeteix prou vegades perquè la llei dels grans nombres treballi per a tu.</p></section><section id="modul-5" class="chapter" data-videos="12"><header class="chead"><p class="eyebrow">Mòdul 5</p><h2>Estratègies d'ingressos: Covered Call, Cash Secured Put i The Wheel</h2><p class="progress" data-for="modul-5" hidden></p></header><p>Són les dues estratègies amb què el canal recomana començar, i encadenades formen el cicle de la roda: cobrar lloguer per unes accions que vols tenir.</p>
+<p><strong>Conceptes bàsics.</strong> La <strong>covered call</strong> és tenir 100 accions i vendre una call contra elles: la prima és teva des del primer minut i a canvi et compromets a vendre les accions al strike si el preu hi arriba. Guany màxim: strike menys preu de compra més prima. Break even: preu de compra menys prima. És neutral-alcista, de guany definit i risc indefinit (l'acció pot caure). El que realment es ven és valor extrínsec, màxim a l'strike at the money: la regla base del canal és vendre ATM; amb visió alcista es puja a OTM, amb visió baixista es baixa a ITM. Mai vendre una call per sota del propi break even. El <strong>cash secured put</strong> és vendre una put amb el 100 % del col·lateral (strike per 100) sobre una acció que vols tenir: cobres per comprometre't a comprar-la més barata (break even: strike menys prima). Si no s'assigna, repeteixes; si s'assigna, compres amb descompte. L'autor el prefereix a la covered call perquè es rola indefinidament sense maldecaps. La diferència amb una naked put és només el compte: amb marge el bròquer demana una quarta part, i quatre contractes amb el mateix capital són palanquejament per quatre. <strong>The Wheel</strong> (la roda): vens puts fins que t'assignen, vens calls fins que et criden les accions, i tornes a començar; cada prima redueix el cost base.</p>
+<p>Regles del canal: només empreses grans amb negoci real i opcions líquides (spread sota el 5 %, open interest sobre 500), IV Rank entre 30 i 60, cap contracte que ocupi més del 5 % de la cartera, màxim 3 o 4 rodes actives, i mai vendre puts amb resultats trimestrals a menys de 7 dies. Evitar meme stocks, penny stocks i biotecnològiques pendents de la FDA. Venciments: setmanals o mensuals; vendre més sovint rendeix més però protegeix menys. Rendiment orientatiu: de l'1 al 2 % mensual sobre el capital compromès. Davant d'una assignació hi ha quatre tècniques: mantenir i vendre calls per sobre del cost base, roll endavant per crèdit, roll avall i endavant (màxim un o dos), o tallar la pèrdua si la tesi s'ha trencat.</p>
+<p><strong>Vídeos del mòdul (en ordre recomanat).</strong></p>
+<ol>
+<li class="video" id="v-BU-bjpQ8hEk"><input type="checkbox" class="watch" data-key="watch-BU-bjpQ8hEk" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=BU-bjpQ8hEk">¿Realmente Ganas Dinero con Covered Calls? La Verdad Detrás del Mito</a><span class="vmeta"><span class="dur">26 min</span><span class="year">2026</span><span class="lvl lvl-principiant">principiant</span></span> Què és i què no és una covered call, amb l'exemple d'Apple 260/270 i els tres escenaris a venciment.<ul>
+<li><a class="ts" href="https://youtu.be/BU-bjpQ8hEk?t=443">07:23</a> Definició: 100 accions reals i llogar-les venent una call.</li>
+<li><a class="ts" href="https://youtu.be/BU-bjpQ8hEk?t=671">11:11</a> Mites i riscos: la prima sucosa reflecteix el risc.</li>
+<li><a class="ts" href="https://youtu.be/BU-bjpQ8hEk?t=953">15:53</a> Exemple Apple: 26.000 $ en accions i 415 $ de prima.</li>
+<li><a class="ts" href="https://youtu.be/BU-bjpQ8hEk?t=1135">18:55</a> Els tres escenaris a venciment.</li>
+</ul>
+</div></li>
+<li class="video" id="v-HijNc4EmQjE"><input type="checkbox" class="watch" data-key="watch-HijNc4EmQjE" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=HijNc4EmQjE">Covered Call para PRINCIPIANTES (Tutorial)</a><span class="vmeta"><span class="dur">29 min</span><span class="year">2022</span><span class="lvl lvl-principiant">principiant</span></span> El tutorial més vist del canal: valor extrínsec i comparació d'strikes ATM, OTM i ITM amb Ford.<ul>
+<li><a class="ts" href="https://youtu.be/HijNc4EmQjE?t=205">03:25</a> Els elements: 100 accions, nivell 2 d'opcions, venciment i strike.</li>
+<li><a class="ts" href="https://youtu.be/HijNc4EmQjE?t=362">06:02</a> Exemple 45/50 amb prima d'1,50 $.</li>
+<li><a class="ts" href="https://youtu.be/HijNc4EmQjE?t=617">10:17</a> Es ven valor extrínsec; l'ATM és on n'hi ha més.</li>
+<li><a class="ts" href="https://youtu.be/HijNc4EmQjE?t=1160">19:20</a> Ford ATM, OTM i ITM a la plataforma.</li>
+<li><a class="ts" href="https://youtu.be/HijNc4EmQjE?t=1583">26:23</a> Com fer un roll per crèdit net.</li>
+</ul>
+</div></li>
+<li class="video" id="v-bxI_qZeMcmQ"><input type="checkbox" class="watch" data-key="watch-bxI_qZeMcmQ" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=bxI_qZeMcmQ">Guía Práctica para hacer tu primer Covered Call</a><span class="vmeta"><span class="dur">15 min</span><span class="year">2026</span><span class="lvl lvl-principiant">principiant</span></span> Obrir la primera posició pas a pas: strike com a preu al qual vols vendre, ordre combinada i preu d'entrada efectiu.<ul>
+<li><a class="ts" href="https://youtu.be/bxI_qZeMcmQ?t=260">04:20</a> Com triar strike: el preu al qual vols vendre.</li>
+<li><a class="ts" href="https://youtu.be/bxI_qZeMcmQ?t=392">06:32</a> Guany màxim i entrada efectiva.</li>
+<li><a class="ts" href="https://youtu.be/bxI_qZeMcmQ?t=625">10:25</a> L'ordre a la plataforma: comprar 100 accions i sell to open.</li>
+</ul>
+</div></li>
+<li class="video" id="v-IHkxxRvZn9I"><input type="checkbox" class="watch" data-key="watch-IHkxxRvZn9I" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=IHkxxRvZn9I">Cómo escoger el STRIKE perfecto (Covered Call) 3 Ejemplos</a><span class="vmeta"><span class="dur">11 min</span><span class="year">2021</span><span class="lvl lvl-principiant">principiant</span></span> ATM si lateral, OTM si alcista, ITM si baixista, amb Ford a 12,82.<ul>
+<li><a class="ts" href="https://youtu.be/IHkxxRvZn9I?t=161">02:41</a> Regla del repte: strike ATM pel màxim valor extrínsec.</li>
+<li><a class="ts" href="https://youtu.be/IHkxxRvZn9I?t=266">04:26</a> Presumpció alcista: strike 14.</li>
+<li><a class="ts" href="https://youtu.be/IHkxxRvZn9I?t=528">08:48</a> Per què no vendre un strike molt enfonsat: no hi ha extrínsec.</li>
+</ul>
+</div></li>
+<li class="video" id="v-1UEUaTw8Tlk"><input type="checkbox" class="watch" data-key="watch-1UEUaTw8Tlk" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=1UEUaTw8Tlk">Compra Acciones con DESCUENTO - Cash Secured Put</a><span class="vmeta"><span class="dur">10 min</span><span class="year">2022</span><span class="lvl lvl-principiant">principiant</span></span> Deu minuts que fixen la idea: vendre la put 150 d'Apple a 172 és cobrar per esperar.<ul>
+<li><a class="ts" href="https://youtu.be/1UEUaTw8Tlk?t=131">02:11</a> Definició del cash secured put.</li>
+<li><a class="ts" href="https://youtu.be/1UEUaTw8Tlk?t=309">05:09</a> Punt d'entrada efectiu a la plataforma.</li>
+<li><a class="ts" href="https://youtu.be/1UEUaTw8Tlk?t=463">07:43</a> Si cau: roll o assignació i començar la roda.</li>
+</ul>
+</div></li>
+<li class="video" id="v-RbB2s1cHgzI"><input type="checkbox" class="watch" data-key="watch-RbB2s1cHgzI" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=RbB2s1cHgzI">Estrategia de CASH SECURED PUT (Alta probabilidad de éxito)</a><span class="vmeta"><span class="dur">24 min</span><span class="year">2020</span><span class="lvl lvl-principiant">principiant</span></span> La mecànica completa amb Bank of America: col·lateral, dos escenaris al venciment i rendiment mensual.<ul>
+<li><a class="ts" href="https://youtu.be/RbB2s1cHgzI?t=203">03:23</a> Neutral-alcista: la prima com a amortidor.</li>
+<li><a class="ts" href="https://youtu.be/RbB2s1cHgzI?t=541">09:01</a> El col·lateral congelat.</li>
+<li><a class="ts" href="https://youtu.be/RbB2s1cHgzI?t=699">11:39</a> Escenari d'assignació: compres més barat.</li>
+<li><a class="ts" href="https://youtu.be/RbB2s1cHgzI?t=907">15:07</a> Si t'assignen, vens covered calls.</li>
+</ul>
+</div></li>
+<li class="video" id="v-ysRWWHTBss0"><input type="checkbox" class="watch" data-key="watch-ysRWWHTBss0" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=ysRWWHTBss0">Cual es Mejor: Covered Call vs Cash Secured Put</a><span class="vmeta"><span class="dur">14 min</span><span class="year">2026</span><span class="lvl lvl-principiant">principiant</span></span> Comparació d'eficiència de capital i gestió: guanya el cash secured put.<ul>
+<li><a class="ts" href="https://youtu.be/ysRWWHTBss0?t=392">06:32</a> Exemple Coca-Cola: 5.000 $ de col·lateral.</li>
+<li><a class="ts" href="https://youtu.be/ysRWWHTBss0?t=442">07:22</a> Regla número u: només empreses que vols tenir.</li>
+<li><a class="ts" href="https://youtu.be/ysRWWHTBss0?t=725">12:05</a> Veredicte.</li>
+</ul>
+</div></li>
+<li class="video" id="v-V6LkWYN_9IA"><input type="checkbox" class="watch" data-key="watch-V6LkWYN_9IA" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=V6LkWYN_9IA">Diferencia Naked Put &amp; Cash Secured Put</a><span class="vmeta"><span class="dur">13 min</span><span class="year">2024</span><span class="lvl lvl-intermedi">intermedi</span></span> El mateix contracte; la diferència és el compte i el palanquejament.<ul>
+<li><a class="ts" href="https://youtu.be/V6LkWYN_9IA?t=207">03:27</a> Requeriment: 998 $ contra 3.783 $.</li>
+<li><a class="ts" href="https://youtu.be/V6LkWYN_9IA?t=490">08:10</a> Quatre naked puts amb 4.000 $: una caiguda del 25 % ho crema tot.</li>
+</ul>
+</div></li>
+<li class="video" id="v-DgDaWwH7fxM"><input type="checkbox" class="watch" data-key="watch-DgDaWwH7fxM" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=DgDaWwH7fxM">Ingresos Infinitos con la estrategia: Ciclo de La Rueda - The Wheel</a><span class="vmeta"><span class="dur">18 min</span><span class="year">2022</span><span class="lvl lvl-principiant">principiant</span></span> Tota la volta de la roda amb números d'Apple: de la put 150 a l'assignació de la call amb 1.544 $ de benefici.<ul>
+<li><a class="ts" href="https://youtu.be/DgDaWwH7fxM?t=184">03:04</a> Les dues premisses de la roda.</li>
+<li><a class="ts" href="https://youtu.be/DgDaWwH7fxM?t=311">05:11</a> Pas 1: vendre la put mensual 150.</li>
+<li><a class="ts" href="https://youtu.be/DgDaWwH7fxM?t=565">09:25</a> Pas 4: vendre la call 175 després de l'assignació.</li>
+<li><a class="ts" href="https://youtu.be/DgDaWwH7fxM?t=799">13:19</a> Seqüència completa del cicle.</li>
+</ul>
+</div></li>
+<li class="video" id="v-r1k1LVpN7pg"><input type="checkbox" class="watch" data-key="watch-r1k1LVpN7pg" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=r1k1LVpN7pg">$6,000 que Pagan $1,080 al Año: The Wheel Explicada | Reto Sigma EP 1</a><span class="vmeta"><span class="dur">22 min</span><span class="year">2026</span><span class="lvl lvl-principiant">principiant</span></span> La roda com a lloguer financer amb Coca-Cola: diagrama de payoff, 18 % anual i els tres riscos reals.<ul>
+<li><a class="ts" href="https://youtu.be/r1k1LVpN7pg?t=263">04:23</a> Propietari tradicional contra trader de la roda.</li>
+<li><a class="ts" href="https://youtu.be/r1k1LVpN7pg?t=521">08:41</a> Diagrama de payoff amb tres zones.</li>
+<li><a class="ts" href="https://youtu.be/r1k1LVpN7pg?t=626">10:26</a> L'assignació és la porta al segon lloguer.</li>
+<li><a class="ts" href="https://youtu.be/r1k1LVpN7pg?t=967">16:07</a> Els tres riscos.</li>
+</ul>
+</div></li>
+<li class="video" id="v-AwlyFIWA72U"><input type="checkbox" class="watch" data-key="watch-AwlyFIWA72U" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=AwlyFIWA72U">Los 5 MEJORES Tickers para hacer La Rueda en 2026 | Reto Sigma EP 2</a><span class="vmeta"><span class="dur">30 min</span><span class="year">2026</span><span class="lvl lvl-intermedi">intermedi</span></span> Quatre filtres i cinc perfils d'actiu, del conservador Coca-Cola al de poc capital Ford.<ul>
+<li><a class="ts" href="https://youtu.be/AwlyFIWA72U?t=138">02:18</a> Criteri 1: liquiditat.</li>
+<li><a class="ts" href="https://youtu.be/AwlyFIWA72U?t=242">04:02</a> Criteri 4: menys del 5 % de la cartera per contracte.</li>
+<li><a class="ts" href="https://youtu.be/AwlyFIWA72U?t=1218">20:18</a> Tickers a evitar.</li>
+<li><a class="ts" href="https://youtu.be/AwlyFIWA72U?t=1576">26:16</a> El mix de l'autor i màxim 3-4 rodes actives.</li>
+</ul>
+</div></li>
+<li class="video" id="v-5jgNUYI-sv0"><input type="checkbox" class="watch" data-key="watch-5jgNUYI-sv0" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=5jgNUYI-sv0">Me Asignaron... ¿Ahora Qué? (4 Técnicas para DEFENDER tu Wheel) | Reto Sigma EP 3</a><span class="vmeta"><span class="dur">46 min</span><span class="year">2026</span><span class="lvl lvl-intermedi">intermedi</span></span> Les tres cares de l'assignació i les quatre tècniques de defensa, amb Coca-Cola strike 72.<ul>
+<li><a class="ts" href="https://youtu.be/5jgNUYI-sv0?t=215">03:35</a> Les tres cares: verda, groga i vermella.</li>
+<li><a class="ts" href="https://youtu.be/5jgNUYI-sv0?t=760">12:40</a> Tècnica 1: mantenir i vendre calls per sobre del cost base.</li>
+<li><a class="ts" href="https://youtu.be/5jgNUYI-sv0?t=1142">19:02</a> Tècnica 2: roll endavant per crèdit.</li>
+<li><a class="ts" href="https://youtu.be/5jgNUYI-sv0?t=1402">23:22</a> Tècnica 3: roll avall i endavant, màxim un o dos.</li>
+<li><a class="ts" href="https://youtu.be/5jgNUYI-sv0?t=1613">26:53</a> Tècnica 4: tallar la pèrdua.</li>
+<li><a class="ts" href="https://youtu.be/5jgNUYI-sv0?t=2441">40:41</a> Cinc errors fatals.</li>
+</ul>
+</div></li>
+</ol>
+<p><strong>Vídeos complementaris.</strong> <a href="https://www.youtube.com/watch?v=21zYnEY_jto">Covered Call: Cuál Stock Elegir y Cuál Evitar</a> (33 min, 2026): filtres fonamentals PER, PEG i quick ratio a <a class="ts" href="https://youtu.be/21zYnEY_jto?t=702">11:42</a> i els actius a evitar a <a class="ts" href="https://youtu.be/21zYnEY_jto?t=495">08:15</a>. <a href="https://www.youtube.com/watch?v=aedHhVe1hTU">Elegir las mejores fechas de vencimiento</a> (14 min, 2025): el duel de venciments de 10 dies a un any, conclusió a <a class="ts" href="https://youtu.be/aedHhVe1hTU?t=466">07:46</a>. <a href="https://www.youtube.com/watch?v=5Hwthzds5UA">Estrategia de COVERED CALL (2020)</a> (25 min): el vídeo original, amb el roll setmanal a <a class="ts" href="https://youtu.be/5Hwthzds5UA?t=1059">17:39</a>. <a href="https://www.youtube.com/watch?v=nUWDhncjwOM">Cómo sobrevivir a una caída de las acciones - El Ciclo de la Rueda</a> (22 min, 2024): gestió en directe d'un compte petit, amb els rolls per cèntims a <a class="ts" href="https://youtu.be/nUWDhncjwOM?t=491">08:11</a>.</p>
+<p class="idea"><strong>Idea clau.</strong> Només empreses que vols tenir, strike ATM per vendre el màxim valor extrínsec, cap contracte per sobre del 5 % de la cartera, i l'assignació no és un fracàs sinó el pas següent de la roda.</p></section><section id="modul-6" class="chapter" data-videos="7"><header class="chead"><p class="eyebrow">Mòdul 6</p><h2>Spreads verticals: bull put, bear call i Iron Condor</h2><p class="progress" data-for="modul-6" hidden></p></header><p>Un vertical fa la mateixa feina que una covered call o un cash secured put amb un 95 % menys de capital, perquè el contracte comprat actua d'assegurança i deixa la pèrdua màxima escrita des del primer dia.</p>
+<p><strong>Conceptes bàsics.</strong> Un spread vertical són dos contractes del mateix tipus i venciment amb strikes diferents: un venut (el motor) i un comprat (l'assegurança). El valor màxim del spread és l'amplada entre strikes per 100: un spread de 5 $ val com a màxim 500 $. En un spread de crèdit (bull put spread, bear call spread) cobres per entrar; el guany màxim és el crèdit i la pèrdua màxima és l'amplada menys el crèdit. En un spread de dèbit (bull call, bear put) pagues per entrar; la pèrdua màxima és el que has pagat i el guany màxim és l'amplada menys el dèbit. El bull put spread és el preferit de l'autor: guanya si l'acció puja, es queda quieta o baixa una mica sense tocar el strike venut (tres escenaris guanyadors). El bear call spread és el mirall baixista. L'iron condor és un bull put més un bear call sobre el mateix venciment: cobra el doble de prima amb el mateix col·lateral, perquè al venciment el preu només pot ser a un lloc.</p>
+<p>Les regles que l'autor repeteix a la sèrie del 2026: strikes venuts amb delta al voltant de 0,20 (probabilitat del 70 al 75 %), IV Rank entre 30 i 60 (40 a 70 per a l'iron condor), cap publicació de resultats en els 7 dies següents (14 per al condor), venciments de 30 a 45 dies, tancar quan s'ha capturat el 50 % del crèdit (el 50 % del decaïment passa en el 25 % del temps) i stop quan el spread val el doble del crèdit. Mai més del 2 al 5 % del compte per operació, dimensionant per pèrdua màxima i no pel preu d'entrada. Per defensar un spread tocat: roll endavant (més temps), roll de strikes si la tesi segueix viva, o tallar la pèrdua. El risc més subestimat és arribar al venciment amb el preu entre els dos strikes: la pota venuda s'assigna i la comprada expira sense valor, així que cal tancar sempre abans del divendres.</p>
+<p><strong>Vídeos del mòdul (en ordre recomanat).</strong></p>
+<ol>
+<li class="video" id="v-e6cI2-AQ0O0"><input type="checkbox" class="watch" data-key="watch-e6cI2-AQ0O0" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=e6cI2-AQ0O0">Perdí $10,000 comprando Calls... hasta que descubrí ESTO | Vertical Spreads: Método Consistente</a><span class="vmeta"><span class="dur">32 min</span><span class="year">2026</span><span class="lvl lvl-principiant">principiant</span></span> Per què es perd comprant calls encara que el mercat vagi on deies (theta i IV crush) i com el vertical ho arregla.<ul>
+<li><a class="ts" href="https://youtu.be/e6cI2-AQ0O0?t=131">02:11</a> Definició del vertical amb l'analogia de l'entrepà.</li>
+<li><a class="ts" href="https://youtu.be/e6cI2-AQ0O0?t=291">04:51</a> La theta com un bloc de gel que es fon i s'accelera les dues últimes setmanes.</li>
+<li><a class="ts" href="https://youtu.be/e6cI2-AQ0O0?t=495">08:15</a> Dos traders amb 10.000 $: una call de 540 $ contra cinc spreads de 95 $.</li>
+<li><a class="ts" href="https://youtu.be/e6cI2-AQ0O0?t=882">14:42</a> El delta com a estimador de probabilitat.</li>
+<li><a class="ts" href="https://youtu.be/e6cI2-AQ0O0?t=1581">26:21</a> Regles de gestió: 2 a 5 % per operació, tancar al 50 %, stop al doble.</li>
+</ul>
+</div></li>
+<li class="video" id="v-sZPULoYCjxo"><input type="checkbox" class="watch" data-key="watch-sZPULoYCjxo" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=sZPULoYCjxo">SpaceX cuesta $13,700. Yo entro con $400 — y te digo qué pierdo (Verticales Débito y Crédito)</a><span class="vmeta"><span class="dur">25 min</span><span class="year">2026</span><span class="lvl lvl-principiant">principiant</span></span> Anatomia del vertical de dèbit i de crèdit amb els càlculs de break even i, sobretot, què es renuncia a canvi del capital estalviat.<ul>
+<li><a class="ts" href="https://youtu.be/sZPULoYCjxo?t=193">03:13</a> Què és eficiència de capital: no és guanyar més, és comprometre menys.</li>
+<li><a class="ts" href="https://youtu.be/sZPULoYCjxo?t=584">09:44</a> Les dues famílies: dèbit i crèdit.</li>
+<li><a class="ts" href="https://youtu.be/sZPULoYCjxo?t=610">10:10</a> Bull call spread 140/150 per 400 $: pèrdua, guany i break even.</li>
+<li><a class="ts" href="https://youtu.be/sZPULoYCjxo?t=817">13:37</a> Put credit spread 125/115: cobres 150 $ i guanyes en tres escenaris.</li>
+<li><a class="ts" href="https://youtu.be/sZPULoYCjxo?t=1314">21:54</a> Dimensionar per pèrdua màxima, no pel preu d'entrada.</li>
+</ul>
+</div></li>
+<li class="video" id="v-095illcaWck"><input type="checkbox" class="watch" data-key="watch-095illcaWck" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=095illcaWck">Cómo operar Apple con $500 (no $29,000) | Verticales EP 1</a><span class="vmeta"><span class="dur">35 min</span><span class="year">2026</span><span class="lvl lvl-principiant">principiant</span></span> El bull put spread com un cash secured put amb assegurança: Coca-Cola amb 220 $ en lloc de 7.680 $.<ul>
+<li><a class="ts" href="https://youtu.be/095illcaWck?t=292">04:52</a> Definició del bull put spread.</li>
+<li><a class="ts" href="https://youtu.be/095illcaWck?t=599">09:59</a> Lectura del diagrama de payoff: zona verda, groga i vermella.</li>
+<li><a class="ts" href="https://youtu.be/095illcaWck?t=1038">17:18</a> Els cinc criteris no negociables.</li>
+<li><a class="ts" href="https://youtu.be/095illcaWck?t=1475">24:35</a> Cas Microsoft pas a pas: vendre put 400 delta 0,20 i comprar el 395.</li>
+<li><a class="ts" href="https://youtu.be/095illcaWck?t=1713">28:33</a> La regla del 50 %.</li>
+<li><a class="ts" href="https://youtu.be/095illcaWck?t=1817">30:17</a> Defensa: roll endavant, roll de strikes, tallar.</li>
+</ul>
+</div></li>
+<li class="video" id="v-OdpHW5ysOog"><input type="checkbox" class="watch" data-key="watch-OdpHW5ysOog" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=OdpHW5ysOog">La otra mitad del arsenal — Bear Call Spread desde cero</a><span class="vmeta"><span class="dur">23 min</span><span class="year">2026</span><span class="lvl lvl-principiant">principiant</span></span> El mirall baixista: cobrar prima quan una acció sobrecomprada no puja, amb l'exemple de Tesla 460/465.<ul>
+<li><a class="ts" href="https://youtu.be/OdpHW5ysOog?t=214">03:34</a> Construcció i matemàtica del bear call spread.</li>
+<li><a class="ts" href="https://youtu.be/OdpHW5ysOog?t=367">06:07</a> Payoff sobre Tesla i comparació amb una call nua.</li>
+<li><a class="ts" href="https://youtu.be/OdpHW5ysOog?t=523">08:43</a> Bear put spread (pagues) contra bear call spread (cobres).</li>
+<li><a class="ts" href="https://youtu.be/OdpHW5ysOog?t=915">15:15</a> Cas Tesla pas a pas.</li>
+<li><a class="ts" href="https://youtu.be/OdpHW5ysOog?t=1042">17:22</a> Regla del 50 % i risc gamma dels últims cinc dies.</li>
+</ul>
+</div></li>
+<li class="video" id="v-XI9eerjnkBA"><input type="checkbox" class="watch" data-key="watch-XI9eerjnkBA" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=XI9eerjnkBA">Iron Condor: el SANTO GRIAL de las opciones (70% probabilidad) - Verticales Ep. 3</a><span class="vmeta"><span class="dur">28 min</span><span class="year">2026</span><span class="lvl lvl-intermedi">intermedi</span></span> Bull put més bear call: el doble de prima amb un sol risc, i gestió asimètrica defensant només la banda amenaçada.<ul>
+<li><a class="ts" href="https://youtu.be/XI9eerjnkBA?t=186">03:06</a> Les quatre potes de l'iron condor.</li>
+<li><a class="ts" href="https://youtu.be/XI9eerjnkBA?t=395">06:35</a> Exemple SPY a 738: 720/715 i 755/760, prima 280 $, pèrdua màxima 220 $.</li>
+<li><a class="ts" href="https://youtu.be/XI9eerjnkBA?t=579">09:39</a> Per què el doble crèdit té un sol risc.</li>
+<li><a class="ts" href="https://youtu.be/XI9eerjnkBA?t=681">11:21</a> Criteris més exigents: IV Rank 40-70, RSI neutral, VIX entre 18 i 25.</li>
+<li><a class="ts" href="https://youtu.be/XI9eerjnkBA?t=1322">22:02</a> La banda amenaçada i les tres tècniques de defensa.</li>
+</ul>
+</div></li>
+<li class="video" id="v-wExHB0rB_bs"><input type="checkbox" class="watch" data-key="watch-wExHB0rB_bs" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=wExHB0rB_bs">-$625.000 dólares de PÉRDIDA - PUT CREDIT SPREAD</a><span class="vmeta"><span class="dur">10 min</span><span class="year">2021</span><span class="lvl lvl-principiant">principiant</span></span> Cas real: 100 spreads de Biogen amb 215 $ de risc teòric cadascun es converteixen en 625.000 $ de pèrdua perquè la pota comprada va expirar abans del gap.<ul>
+<li><a class="ts" href="https://youtu.be/wExHB0rB_bs?t=132">02:12</a> El spread 292,5/290 i el risc teòric.</li>
+<li><a class="ts" href="https://youtu.be/wExHB0rB_bs?t=312">05:12</a> Càlcul de la pèrdua real.</li>
+<li><a class="ts" href="https://youtu.be/wExHB0rB_bs?t=389">06:29</a> Les tres lliçons: tancar abans del venciment, deixar marge de setmanes, mida de posició.</li>
+</ul>
+</div></li>
+<li class="video" id="v-IBTJ4hxSA38"><input type="checkbox" class="watch" data-key="watch-IBTJ4hxSA38" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=IBTJ4hxSA38">Expiración de un Vertical entre los Strikes</a><span class="vmeta"><span class="dur">15 min</span><span class="year">2024</span><span class="lvl lvl-intermedi">intermedi</span></span> Què passa quan el preu acaba entre el strike venut i el comprat, i les tres sortides.<ul>
+<li><a class="ts" href="https://youtu.be/IBTJ4hxSA38?t=168">02:48</a> Rols dels dos contractes a venciment.</li>
+<li><a class="ts" href="https://youtu.be/IBTJ4hxSA38?t=398">06:38</a> El risc real: el gap de dilluns amb les accions assignades.</li>
+<li><a class="ts" href="https://youtu.be/IBTJ4hxSA38?t=579">09:39</a> Les tres solucions: tancar abans de les 15:59, vendre en curt o acceptar les accions.</li>
+</ul>
+</div></li>
+</ol>
+<p><strong>Vídeos complementaris (tutorials clàssics 2020-2022).</strong> <a href="https://www.youtube.com/watch?v=pQ7_SXeSK6c">PUT CREDIT SPREAD - Ingresos Semanales</a> (23 min, 2020): el vídeo fundacional, amb la construcció a <a class="ts" href="https://youtu.be/pQ7_SXeSK6c?t=83">01:23</a> i la mecànica d'ingressos setmanals a <a class="ts" href="https://youtu.be/pQ7_SXeSK6c?t=909">15:09</a>. <a href="https://www.youtube.com/watch?v=PkMpQTyxyOY">CALL CREDIT SPREAD - Reto 1000</a> (13 min, 2021): construcció a <a class="ts" href="https://youtu.be/PkMpQTyxyOY?t=78">01:18</a>. <a href="https://www.youtube.com/watch?v=jQBVX1sk37M">CALL DEBIT SPREAD</a> (14 min, 2021) i <a href="https://www.youtube.com/watch?v=UVS0sDJEcW8">PUT DEBIT SPREAD</a> (12 min, 2021): les dues versions de dèbit, amb l'exemple 100/110 a <a class="ts" href="https://youtu.be/jQBVX1sk37M?t=258">04:18</a>. <a href="https://www.youtube.com/watch?v=hhdHkTsWQuQ">Debit Spreads - Credit Spreads</a> (13 min, 2022): per què l'autor fa sempre crèdits en verticals, amb l'argument del roll a <a class="ts" href="https://youtu.be/hhdHkTsWQuQ?t=286">04:46</a>. <a href="https://www.youtube.com/watch?v=685Oe3EMe3k">IRON CONDOR (Tutorial + Ejemplos)</a> (17 min, 2020): per què el risc és d'una sola ala a <a class="ts" href="https://youtu.be/685Oe3EMe3k?t=181">03:01</a>. <a href="https://www.youtube.com/watch?v=rLgzcMl7EiQ">Guía Completa para Ajustar - CREDIT SPREAD, IRON CONDOR, IRON BUTTERFLY</a> (20 min, 2020, avançat): com convertir un credit spread tocat en iron condor i després en iron butterfly sense posar més diners, a partir de <a class="ts" href="https://youtu.be/rLgzcMl7EiQ?t=336">05:36</a>.</p>
+<p class="idea"><strong>Idea clau.</strong> El risc d'un vertical és limitat només mentre la pota comprada és viva: tria strikes a delta 0,20, tanca al 50 % del crèdit i no arribis mai al venciment amb la posició oberta.</p></section><section id="modul-7" class="chapter" data-videos="9"><header class="chead"><p class="eyebrow">Mòdul 7</p><h2>Calendars, diagonals, Poor Man's Covered Call i LEAPS</h2><p class="progress" data-for="modul-7" hidden></p></header><p>Després de jugar amb els strikes (verticals), aquest mòdul juga amb el temps: es compra un contracte llarg que fa d'assegurança i es venen contractes curts contra ell, que decauen molt més ràpid.</p>
+<p><strong>Conceptes bàsics.</strong> Els LEAPS són opcions amb venciment d'un a tres anys: donen exposició a llarg termini amb poc capital (un LEAPS call d'Apple costa uns 1.860 $ en lloc de 16.600 $ per 100 accions), però un LEAPS at the money és valor extrínsec al 100 % i la theta se'l menja. Per això l'autor recomana un strike in the money (delta 0,80) o, millor, finançar-lo venent un segon LEAPS i convertir-lo en un vertical de llarg termini. La Poor Man's Covered Call (PMCC) substitueix les 100 accions d'una covered call per un call deep in the money (delta 0,80 a 0,85, venciment de 4 a 6 mesos o més) i ven contra ell un call a 30 dies de delta 0,30: el llarg captura el 80 % de la pujada amb un 70 a 80 % menys de capital. El calendar spread compra i ven el mateix strike amb venciments diferents: és neutral en direcció i guanya si l'acció es queda a prop del strike quan expira el curt, aprofitant que l'SPY passa prop del 70 % del temps lateral. Els diagonals combinen strikes i venciments diferents: un call o put llarg a 45-60 dies i curts a 7-14 dies que es renoven de 4 a 6 vegades, cobrant dues o tres vegades més prima que un vertical. El diagonal put té a més vega positiva i fa de cobertura. El doble diagonal és un iron condor amb vega positiva: dos diagonals (call i put) amb els deltes dels curts equilibrats.</p>
+<p>Criteris que l'autor repeteix: IV Rank baix o mitjà (20 a 40 per a calendars, 20 a 50 per a diagonals), RSI neutre o lleugerament a favor, sense resultats trimestrals dins del període, i la regla dels 21 dies per al contracte llarg. Les defenses són sempre les mateixes tres: roll del curt, roll del strike o tancar tot si la tesi s'ha trencat.</p>
+<p><strong>Vídeos del mòdul (en ordre recomanat).</strong></p>
+<ol>
+<li class="video" id="v-wxl5cTjf-x8"><input type="checkbox" class="watch" data-key="watch-wxl5cTjf-x8" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=wxl5cTjf-x8">LEAPS ¿Qué son, su propósito y cómo aprovecharse de ellos?</a><span class="vmeta"><span class="dur">13 min</span><span class="year">2022</span><span class="lvl lvl-principiant">principiant</span></span> Què és un LEAPS, avantatges i desavantatges, i per què un strike in the money és més prudent.<ul>
+<li><a class="ts" href="https://youtu.be/wxl5cTjf-x8?t=76">01:16</a> Definició de LEAPS.</li>
+<li><a class="ts" href="https://youtu.be/wxl5cTjf-x8?t=232">03:52</a> Desavantatges: cars, sensibles a la volatilitat, theta negativa.</li>
+<li><a class="ts" href="https://youtu.be/wxl5cTjf-x8?t=310">05:10</a> Exemple Apple call 170: càlcul del break even.</li>
+<li><a class="ts" href="https://youtu.be/wxl5cTjf-x8?t=465">07:45</a> Comparació amb el contracte in the money de delta 0,80.</li>
+<li><a class="ts" href="https://youtu.be/wxl5cTjf-x8?t=696">11:36</a> El LEAPS put com a assegurança de cartera.</li>
+</ul>
+</div></li>
+<li class="video" id="v-t4MLgnjnNhQ"><input type="checkbox" class="watch" data-key="watch-t4MLgnjnNhQ" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=t4MLgnjnNhQ">Descubre la alternativa a los LEAPS que nadie te cuenta</a><span class="vmeta"><span class="dur">10 min</span><span class="year">2025</span><span class="lvl lvl-principiant">principiant</span></span> Finançar el valor extrínsec venent un segon LEAPS: el cost baixa de 1.845 $ a 400 $ i el break even de 188 a 174.<ul>
+<li><a class="ts" href="https://youtu.be/t4MLgnjnNhQ?t=132">02:12</a> Com finançar el valor extrínsec.</li>
+<li><a class="ts" href="https://youtu.be/t4MLgnjnNhQ?t=207">03:27</a> Vendre el call 180: neix el vertical amb LEAPS.</li>
+<li><a class="ts" href="https://youtu.be/t4MLgnjnNhQ?t=334">05:34</a> Benefici màxim del 150 %.</li>
+<li><a class="ts" href="https://youtu.be/t4MLgnjnNhQ?t=464">07:44</a> Variant in the money amb theta positiva.</li>
+</ul>
+</div></li>
+<li class="video" id="v-AIaqArrQQY0"><input type="checkbox" class="watch" data-key="watch-AIaqArrQQY0" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=AIaqArrQQY0">Estrategia del POOR MAN'S COVERED CALL (covered call sintético)</a><span class="vmeta"><span class="dur">15 min</span><span class="year">2020</span><span class="lvl lvl-principiant">principiant</span></span> Accions (8,3 %), covered call (10,4 %) i PMCC (36,6 %) davant la mateixa pujada de 10 $ d'Apple.<ul>
+<li><a class="ts" href="https://youtu.be/AIaqArrQQY0?t=104">01:44</a> Repàs de la covered call tradicional.</li>
+<li><a class="ts" href="https://youtu.be/AIaqArrQQY0?t=309">05:09</a> Substituir les accions per un call de delta 0,80 a 4-6 mesos.</li>
+<li><a class="ts" href="https://youtu.be/AIaqArrQQY0?t=360">06:00</a> El càlcul del retorn del 36,59 %.</li>
+<li><a class="ts" href="https://youtu.be/AIaqArrQQY0?t=593">09:53</a> Què passa a venciment i com rolar el call llarg.</li>
+<li><a class="ts" href="https://youtu.be/AIaqArrQQY0?t=644">10:44</a> Conclusions: delta 0,80, curt a delta 0,30, beta baixa, sense dividends.</li>
+</ul>
+</div></li>
+<li class="video" id="v-z_r_r4STXvg"><input type="checkbox" class="watch" data-key="watch-z_r_r4STXvg" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=z_r_r4STXvg">La mejor estrategia para cuentas pequeñas | Futuro sintético vs Poor Man's Covered Call</a><span class="vmeta"><span class="dur">11 min</span><span class="year">2025</span><span class="lvl lvl-intermedi">intermedi</span></span> Afegir un put venut al mateix strike del call llarg redueix el dèbit i dobla la rendibilitat, a canvi de necessitar compte de marge.<ul>
+<li><a class="ts" href="https://youtu.be/z_r_r4STXvg?t=127">02:07</a> Estructura del PMCC sobre Ford.</li>
+<li><a class="ts" href="https://youtu.be/z_r_r4STXvg?t=256">04:16</a> Afegir el put venut: del 5 % al 15 % setmanal.</li>
+<li><a class="ts" href="https://youtu.be/z_r_r4STXvg?t=564">09:24</a> Substituir el put nu per un put credit spread.</li>
+</ul>
+</div></li>
+<li class="video" id="v-WbuSBVW4viw"><input type="checkbox" class="watch" data-key="watch-WbuSBVW4viw" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=WbuSBVW4viw">Calendar Spread Sencillo Horizontal. Estrategia Neutral</a><span class="vmeta"><span class="dur">8 min</span><span class="year">2022</span><span class="lvl lvl-principiant">principiant</span></span> El calendar en vuit minuts amb un exemple de 68 $ sobre Wells Fargo.<ul>
+<li><a class="ts" href="https://youtu.be/WbuSBVW4viw?t=52">00:52</a> Construcció: compra el venciment llunyà, ven el proper, mateix strike.</li>
+<li><a class="ts" href="https://youtu.be/WbuSBVW4viw?t=155">02:35</a> Exemple a OptionStrat: dèbit 68 $, guany màxim 98 $.</li>
+<li><a class="ts" href="https://youtu.be/WbuSBVW4viw?t=360">06:00</a> Movent el strike el calendar es torna alcista o baixista.</li>
+</ul>
+</div></li>
+<li class="video" id="v-FisxJfEotnY"><input type="checkbox" class="watch" data-key="watch-FisxJfEotnY" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=FisxJfEotnY">La OTRA dimensión de las opciones: Diagonal Call Spread</a><span class="vmeta"><span class="dur">26 min</span><span class="year">2026</span><span class="lvl lvl-intermedi">intermedi</span></span> Primer episodi de la trilogia del temps: call llarg a 45-60 dies i calls curts a 7-14 dies que decauen tres vegades més ràpid.<ul>
+<li><a class="ts" href="https://youtu.be/FisxJfEotnY?t=108">01:48</a> Per què el diagonal té dos motors i el vertical només un.</li>
+<li><a class="ts" href="https://youtu.be/FisxJfEotnY?t=239">03:59</a> Les dues potes: la casa i el llogater.</li>
+<li><a class="ts" href="https://youtu.be/FisxJfEotnY?t=549">09:09</a> Vertical (140 $ en 35 dies) contra diagonal (70 $ per setmana per 4-6 cicles).</li>
+<li><a class="ts" href="https://youtu.be/FisxJfEotnY?t=650">10:50</a> Els cinc criteris.</li>
+<li><a class="ts" href="https://youtu.be/FisxJfEotnY?t=1088">18:08</a> Cas SPY pas a pas.</li>
+<li><a class="ts" href="https://youtu.be/FisxJfEotnY?t=1292">21:32</a> Tres defenses i la conversió en calendar.</li>
+</ul>
+</div></li>
+<li class="video" id="v-p-4y8BvZrjc"><input type="checkbox" class="watch" data-key="watch-p-4y8BvZrjc" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=p-4y8BvZrjc">Cómo cobrar $773 mientras el mercado cae · Diagonal Put REAL</a><span class="vmeta"><span class="dur">32 min</span><span class="year">2026</span><span class="lvl lvl-intermedi">intermedi</span></span> El mirall baixista amb tres avantatges: prima més alta pel skew, vega positiva i cobertura natural.<ul>
+<li><a class="ts" href="https://youtu.be/p-4y8BvZrjc?t=129">02:09</a> El volatility skew: per què els puts són més cars.</li>
+<li><a class="ts" href="https://youtu.be/p-4y8BvZrjc?t=310">05:10</a> Construcció del diagonal put.</li>
+<li><a class="ts" href="https://youtu.be/p-4y8BvZrjc?t=641">10:41</a> Comparació amb el bear call spread.</li>
+<li><a class="ts" href="https://youtu.be/p-4y8BvZrjc?t=1265">21:05</a> Cas real pas a pas amb theta i vega.</li>
+<li><a class="ts" href="https://youtu.be/p-4y8BvZrjc?t=1474">24:34</a> El risc exclusiu del volatility crush en un rally.</li>
+</ul>
+</div></li>
+<li class="video" id="v-UCp1IQLrLf4"><input type="checkbox" class="watch" data-key="watch-UCp1IQLrLf4" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=UCp1IQLrLf4">Calendar Spread: El mercado NO se mueve el 70% del tiempo</a><span class="vmeta"><span class="dur">30 min</span><span class="year">2026</span><span class="lvl lvl-intermedi">intermedi</span></span> El calendar com a resposta a com guanyar quan el mercat no fa res: delta neutre i vega positiva màxima.<ul>
+<li><a class="ts" href="https://youtu.be/UCp1IQLrLf4?t=106">01:46</a> L'SPY passa el 70 % del temps lateral.</li>
+<li><a class="ts" href="https://youtu.be/UCp1IQLrLf4?t=237">03:57</a> Definició i diferència amb el diagonal.</li>
+<li><a class="ts" href="https://youtu.be/UCp1IQLrLf4?t=474">07:54</a> Exemple real SPY strike 745: dèbit 415 $, guany 479 $.</li>
+<li><a class="ts" href="https://youtu.be/UCp1IQLrLf4?t=708">11:48</a> Calendar contra iron condor contra diagonal.</li>
+<li><a class="ts" href="https://youtu.be/UCp1IQLrLf4?t=887">14:47</a> Criteris: IV Rank 20-40, RSI 45-55, VIX sota 18.</li>
+<li><a class="ts" href="https://youtu.be/UCp1IQLrLf4?t=1352">22:32</a> Defenses i el doble calendar.</li>
+</ul>
+</div></li>
+<li class="video" id="v-XM_f_iSbEzU"><input type="checkbox" class="watch" data-key="watch-XM_f_iSbEzU" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=XM_f_iSbEzU">Doble Diagonal: el Iron Condor con vega POSITIVA</a><span class="vmeta"><span class="dur">34 min</span><span class="year">2026</span><span class="lvl lvl-avancat">avançat</span></span> Dos diagonals amb deltes equilibrats que cobren pels dos costats i guanyen si la volatilitat puja.<ul>
+<li><a class="ts" href="https://youtu.be/XM_f_iSbEzU?t=213">03:33</a> Quatre avantatges respecte a l'iron condor.</li>
+<li><a class="ts" href="https://youtu.be/XM_f_iSbEzU?t=290">04:50</a> Construcció costat put i costat call.</li>
+<li><a class="ts" href="https://youtu.be/XM_f_iSbEzU?t=470">07:50</a> Regla d'or: deltes dels curts iguals i de signe oposat.</li>
+<li><a class="ts" href="https://youtu.be/XM_f_iSbEzU?t=678">11:18</a> Pèrdua màxima real: dèbit més amplada.</li>
+<li><a class="ts" href="https://youtu.be/XM_f_iSbEzU?t=1404">23:24</a> Exemple real a la plataforma.</li>
+</ul>
+</div></li>
+</ol>
+<p class="idea"><strong>Idea clau.</strong> El temps és la segona dimensió de les opcions: un contracte llarg com a assegurança i contractes curts venuts contra ell converteixen la theta en un ingrés repetit, però només amb volatilitat baixa o mitjana i amb la regla dels 21 dies sempre present.</p></section><section id="modul-8" class="chapter" data-videos="13"><header class="chead"><p class="eyebrow">Mòdul 8</p><h2>Gestió del risc i de la posició: rolls, reparacions i delta de cartera</h2><p class="progress" data-for="modul-8" hidden></p></header><p>La pregunta que més es passa per alt no és quina estratègia obrir sinó quant arriscar-hi i com defensar-la quan el mercat es gira.</p>
+<p><strong>Conceptes bàsics.</strong> Un <strong>roll</strong> és tancar el contracte obert (buy to close) i obrir-ne un de nou (sell to open) canviant la data, l'strike o totes dues coses; la majoria de plataformes ho fan en una sola ordre. Es fa per guanyar temps i capturar més crèdit, o per defensar una posició que va en contra. Al mateix strike dóna crèdit; baixar l'strike en dóna més; pujar-lo genera dèbit. Quan fer-lo: en una covered call, quan el valor extrínsec s'ha esgotat (per exemple amb el 50-60 % de la prima capturada i uns 10 dies per vèncer); en un credit spread, un o dos dòlars abans que el preu toqui l'strike venut, perquè un cop dins del diner el roll ja costa dèbit. El vídeo del 2026 matisa el dogma del crèdit: en una covered call molt dins del diner, pagar un dèbit per pujar l'strike pot guanyar molt més que cobrar un crèdit petit. Per <strong>reparar</strong> una covered call amb l'acció caiguda cal conèixer el break even i assegurar que strike més crèdit el superi, baixant l'strike o promitjant el cost; per reparar un cash secured put es pot vendre un segon put més baix aprofitant la volatilitat alta i, si t'assignen, encadenar covered calls dins del diner. De vegades el millor és tancar i assumir la pèrdua.</p>
+<p>Les regles d'or del seminari de gestió del risc: risc màxim per operació del 5 % del compte, i com menys millor (un compte de 1.000 $ fa spreads de 50 cèntims d'amplada); mai més de 10 operacions obertes alhora; consistència en l'estratègia i en l'amplada de les ales; evitar el joc de suma zero (amb un iron condor que cobra un terç de l'amplada es pot encertar 4 de 6 i no guanyar res), tancant o rolant quan s'ha perdut el 100 % del crèdit rebut i prenent beneficis al 30-50 %; i disciplina emocional, perquè l'error típic és ser valent amb les pèrdues i covard amb els guanys. El palanquejament és la via més ràpida per cremar un compte: a 1:10 un dòlar són 100 $, i perdre el 50 % obliga a guanyar el 100 %. La <strong>delta total de la cartera</strong> és la suma de les accions (una acció és un delta) i de les opcions (delta per 100 per contractes): la majoria de carteres de principiants són alcistes sense saber-ho. Es redueix comprant puts (married put) o venent calls contra les accions (collar): amb 100 accions de Visa, un put i una call venuda deixen la posició en 47 deltes i una caiguda de 30 $ costa 1.000 $ en lloc de 3.000 $. Les correccions del 10 % arriben una vegada cada dos anys de mitjana: s'hi arriba sense palanquejament i amb cobertures de risc definit dimensionades a la cartera.</p>
+<p><strong>Vídeos del mòdul (en ordre recomanat).</strong></p>
+<ol>
+<li class="video" id="v-D87GlOjyN9w"><input type="checkbox" class="watch" data-key="watch-D87GlOjyN9w" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=D87GlOjyN9w">Hacer Roll en Opciones ¿Por qué hacer Roll?</a><span class="vmeta"><span class="dur">12 min</span><span class="year">2021</span><span class="lvl lvl-principiant">principiant</span></span> Què és un roll, per què es fa i el mite que estar dins del diner implica assignació.<ul>
+<li><a class="ts" href="https://youtu.be/D87GlOjyN9w?t=54">00:54</a> Dos usos: capturar crèdit o defensar.</li>
+<li><a class="ts" href="https://youtu.be/D87GlOjyN9w?t=155">02:35</a> Dins del diner no vol dir assignació.</li>
+<li><a class="ts" href="https://youtu.be/D87GlOjyN9w?t=361">06:01</a> Roll per parts en un iron condor.</li>
+<li><a class="ts" href="https://youtu.be/D87GlOjyN9w?t=539">08:59</a> Covered call: només es rola la call.</li>
+</ul>
+</div></li>
+<li class="video" id="v-9bRsHeHW06g"><input type="checkbox" class="watch" data-key="watch-9bRsHeHW06g" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=9bRsHeHW06g">Qué es un ROLL OVER (cambio de fecha) en Opciones</a><span class="vmeta"><span class="dur">9 min</span><span class="year">2020</span><span class="lvl lvl-principiant">principiant</span></span> Com s'executa a tres plataformes i la regla mateix strike crèdit, pujar dèbit, baixar crèdit.<ul>
+<li><a class="ts" href="https://youtu.be/9bRsHeHW06g?t=52">00:52</a> La pestanya roll forward.</li>
+<li><a class="ts" href="https://youtu.be/9bRsHeHW06g?t=103">01:43</a> Mateix strike, pujar o baixar: crèdit o dèbit.</li>
+<li><a class="ts" href="https://youtu.be/9bRsHeHW06g?t=434">07:14</a> Per què fer el roll abans de vèncer.</li>
+</ul>
+</div></li>
+<li class="video" id="v-YVnJNBSohek"><input type="checkbox" class="watch" data-key="watch-YVnJNBSohek" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=YVnJNBSohek">Cuándo hacer ROLL OVER (Momento más oportuno)</a><span class="vmeta"><span class="dur">9 min</span><span class="year">2023</span><span class="lvl lvl-intermedi">intermedi</span></span> Quan el valor extrínsec s'ha esgotat i encara dóna crèdit, abans que el preu toqui l'strike.<ul>
+<li><a class="ts" href="https://youtu.be/YVnJNBSohek?t=133">02:13</a> Ford strike 15 amb el 57 % guanyat: moment de rolar.</li>
+<li><a class="ts" href="https://youtu.be/YVnJNBSohek?t=337">05:37</a> Verticals: un o dos dòlars abans de tocar l'strike.</li>
+<li><a class="ts" href="https://youtu.be/YVnJNBSohek?t=466">07:46</a> Cash secured put: rolar o deixar-se assignar.</li>
+</ul>
+</div></li>
+<li class="video" id="v-7PkoMYn-vtQ"><input type="checkbox" class="watch" data-key="watch-7PkoMYn-vtQ" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=7PkoMYn-vtQ">Te han mentido: hacer Roll por DÉBITO en Covered Calls te hace GANAR MÁS dinero</a><span class="vmeta"><span class="dur">14 min</span><span class="year">2026</span><span class="lvl lvl-intermedi">intermedi</span></span> Amb Target molt dins del diner, pujar l'strike pagant dèbit guanya més que el crèdit de 55 $ al mateix strike.<ul>
+<li><a class="ts" href="https://youtu.be/7PkoMYn-vtQ?t=130">02:10</a> Càlcul del cost base.</li>
+<li><a class="ts" href="https://youtu.be/7PkoMYn-vtQ?t=445">07:25</a> Pujar al 70: canviar un bitllet de 500 per un de 425.</li>
+<li><a class="ts" href="https://youtu.be/7PkoMYn-vtQ?t=684">11:24</a> Fins al strike 125: 1.192 $.</li>
+</ul>
+</div></li>
+<li class="video" id="v-Za6OTS8P0P0"><input type="checkbox" class="watch" data-key="watch-Za6OTS8P0P0" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=Za6OTS8P0P0">Reparación de un COVERED CALL</a><span class="vmeta"><span class="dur">10 min</span><span class="year">2021</span><span class="lvl lvl-intermedi">intermedi</span></span> Roll down i promitjar amb Nokia: strike més crèdit ha de superar el break even.<ul>
+<li><a class="ts" href="https://youtu.be/Za6OTS8P0P0?t=104">01:44</a> El cost base és la xifra clau.</li>
+<li><a class="ts" href="https://youtu.be/Za6OTS8P0P0?t=208">03:28</a> Càlcul del roll down.</li>
+<li><a class="ts" href="https://youtu.be/Za6OTS8P0P0?t=284">04:44</a> Promitjar i vendre una call dins del diner.</li>
+</ul>
+</div></li>
+<li class="video" id="v-O6gZ7qVJL1g"><input type="checkbox" class="watch" data-key="watch-O6gZ7qVJL1g" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=O6gZ7qVJL1g">Reparar un CASH SECURED PUT / NAKED PUT</a><span class="vmeta"><span class="dur">9 min</span><span class="year">2021</span><span class="lvl lvl-intermedi">intermedi</span></span> Vendre un segon put més baix aprofitant la volatilitat i, si t'assignen, covered calls dins del diner.<ul>
+<li><a class="ts" href="https://youtu.be/O6gZ7qVJL1g?t=133">02:13</a> La volatilitat s'expandeix en la caiguda.</li>
+<li><a class="ts" href="https://youtu.be/O6gZ7qVJL1g?t=259">04:19</a> Cost mitjà si s'assignen els dos puts.</li>
+<li><a class="ts" href="https://youtu.be/O6gZ7qVJL1g?t=473">07:53</a> De vegades el millor és tancar.</li>
+</ul>
+</div></li>
+<li class="video" id="v-yWEZU35DdQE"><input type="checkbox" class="watch" data-key="watch-yWEZU35DdQE" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=yWEZU35DdQE">Apalancamiento (Margin) Peligros y Riesgos</a><span class="vmeta"><span class="dur">11 min</span><span class="year">2023</span><span class="lvl lvl-principiant">principiant</span></span> Una taula senzilla de per què el palanquejament crema comptes, fins a Lehman Brothers a 35 vegades.<ul>
+<li><a class="ts" href="https://youtu.be/yWEZU35DdQE?t=185">03:05</a> El margin call.</li>
+<li><a class="ts" href="https://youtu.be/yWEZU35DdQE?t=289">04:49</a> Perdre el 50 % exigeix guanyar el 100 %.</li>
+<li><a class="ts" href="https://youtu.be/yWEZU35DdQE?t=465">07:45</a> La taula d'1:1 a 1:100.</li>
+</ul>
+</div></li>
+<li class="video" id="v-1dn3Q0zI-Fk"><input type="checkbox" class="watch" data-key="watch-1dn3Q0zI-Fk" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=1dn3Q0zI-Fk">Seminario de Gestión de Riesgo: 5 Reglas de Oro para Proteger tu Capital</a><span class="vmeta"><span class="dur">82 min</span><span class="year">2025</span><span class="lvl lvl-intermedi">intermedi</span></span> La peça central del mòdul, amb totes les xifres de mida, consistència i sortida.<ul>
+<li><a class="ts" href="https://youtu.be/1dn3Q0zI-Fk?t=403">06:43</a> Programa dels cinc blocs.</li>
+<li><a class="ts" href="https://youtu.be/1dn3Q0zI-Fk?t=1011">16:51</a> La consciència: edat, experiència i mida del compte.</li>
+<li><a class="ts" href="https://youtu.be/1dn3Q0zI-Fk?t=1629">27:09</a> Un SPX de 5 punts en un compte de 2.000 $ és el 25 % en una operació.</li>
+<li><a class="ts" href="https://youtu.be/1dn3Q0zI-Fk?t=1819">30:19</a> Risc màxim per operació: el 5 %.</li>
+<li><a class="ts" href="https://youtu.be/1dn3Q0zI-Fk?t=2367">39:27</a> El joc de suma zero amb l'iron condor.</li>
+<li><a class="ts" href="https://youtu.be/1dn3Q0zI-Fk?t=3036">50:36</a> Deltes 0,10 i quan rolar o tancar.</li>
+<li><a class="ts" href="https://youtu.be/1dn3Q0zI-Fk?t=3249">54:09</a> La matemàtica: 10 pèrdues de 100 $ contra 90 guanys de 30 $.</li>
+<li><a class="ts" href="https://youtu.be/1dn3Q0zI-Fk?t=3681">61:21</a> Sortir al 50 % puja la probabilitat del 65 al 74 %.</li>
+<li><a class="ts" href="https://youtu.be/1dn3Q0zI-Fk?t=4209">70:09</a> El sweet spot de la mida de posició.</li>
+</ul>
+</div></li>
+<li class="video" id="v-ZeqFvzqCxq4"><input type="checkbox" class="watch" data-key="watch-ZeqFvzqCxq4" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=ZeqFvzqCxq4">¿Tu portafolio está apostando a que todo sube? Calcula tu Delta</a><span class="vmeta"><span class="dur">11 min</span><span class="year">2026</span><span class="lvl lvl-principiant">principiant</span></span> Com sumar la delta de la cartera i per què la majoria de principiants són alcistes sense saber-ho.<ul>
+<li><a class="ts" href="https://youtu.be/ZeqFvzqCxq4?t=156">02:36</a> Els quatre mons: long call, long put, short call, short put.</li>
+<li><a class="ts" href="https://youtu.be/ZeqFvzqCxq4?t=437">07:17</a> Com calcular la delta de la cartera.</li>
+<li><a class="ts" href="https://youtu.be/ZeqFvzqCxq4?t=541">09:01</a> Interpretació: 1.000 deltes són 1.000 $ per dòlar.</li>
+</ul>
+</div></li>
+<li class="video" id="v-6srYe89DTjI"><input type="checkbox" class="watch" data-key="watch-6srYe89DTjI" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=6srYe89DTjI">Importancia de la Reducción del Delta total del Portafolio</a><span class="vmeta"><span class="dur">12 min</span><span class="year">2023</span><span class="lvl lvl-principiant">principiant</span></span> Visa: de 100 deltes a 75 amb un put i a 47 venent una call.<ul>
+<li><a class="ts" href="https://youtu.be/6srYe89DTjI?t=284">04:44</a> Dues vies: comprar un put o vendre una call.</li>
+<li><a class="ts" href="https://youtu.be/6srYe89DTjI?t=439">07:19</a> El collar: la call finança el put.</li>
+<li><a class="ts" href="https://youtu.be/6srYe89DTjI?t=542">09:02</a> Gràfic de risc: 1.000 $ en lloc de 3.000 $.</li>
+</ul>
+</div></li>
+<li class="video" id="v-x8HSMP7LgPU"><input type="checkbox" class="watch" data-key="watch-x8HSMP7LgPU" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=x8HSMP7LgPU">Estrategia: MARRIED PUT (Protective put)</a><span class="vmeta"><span class="dur">12 min</span><span class="year">2021</span><span class="lvl lvl-principiant">principiant</span></span> Accions més un put ATM: una pòlissa d'assegurança amb pèrdua màxima igual a la prima.<ul>
+<li><a class="ts" href="https://youtu.be/x8HSMP7LgPU?t=259">04:19</a> Break even amb la prima.</li>
+<li><a class="ts" href="https://youtu.be/x8HSMP7LgPU?t=413">06:53</a> Exemple Bank of America a la plataforma.</li>
+</ul>
+</div></li>
+<li class="video" id="v-vFweZSjE7V4"><input type="checkbox" class="watch" data-key="watch-vFweZSjE7V4" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=vFweZSjE7V4">Protección e Ingresos para sus acciones: Collar | Collar Sintético</a><span class="vmeta"><span class="dur">30 min</span><span class="year">2024</span><span class="lvl lvl-intermedi">intermedi</span></span> Tres capes de protecció sobre Tesla: put protector, collar i collar sintètic amb un 81 % de probabilitat.<ul>
+<li><a class="ts" href="https://youtu.be/vFweZSjE7V4?t=237">03:57</a> El put protector i el seu cost.</li>
+<li><a class="ts" href="https://youtu.be/vFweZSjE7V4?t=523">08:43</a> Finançar el put venent la call 440.</li>
+<li><a class="ts" href="https://youtu.be/vFweZSjE7V4?t=834">13:54</a> No cal protegir-se fins a zero: el collar sintètic.</li>
+<li><a class="ts" href="https://youtu.be/vFweZSjE7V4?t=1623">27:03</a> Probabilitats: 81 % el collar, 50 % les accions, 29 % la call comprada.</li>
+</ul>
+</div></li>
+<li class="video" id="v-J8k-NWZlur8"><input type="checkbox" class="watch" data-key="watch-J8k-NWZlur8" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=J8k-NWZlur8">Estrategias Fáciles para Crisis en la Bolsa - Corrección del Mercado</a><span class="vmeta"><span class="dur">26 min</span><span class="year">2025</span><span class="lvl lvl-intermedi">intermedi</span></span> Les correccions són regulars: no palanquejar-se i cobertures de risc definit dimensionades.<ul>
+<li><a class="ts" href="https://youtu.be/J8k-NWZlur8?t=388">06:28</a> 24 correccions des de 1950, una cada dos anys.</li>
+<li><a class="ts" href="https://youtu.be/J8k-NWZlur8?t=591">09:51</a> A 1:2 un -15 % és un -30 %.</li>
+<li><a class="ts" href="https://youtu.be/J8k-NWZlur8?t=770">12:50</a> Put debit spread, butterfly i condor com a cobertura.</li>
+<li><a class="ts" href="https://youtu.be/J8k-NWZlur8?t=1288">21:28</a> Quants contractes calen: no et sobreprotegeixis.</li>
+</ul>
+</div></li>
+</ol>
+<p class="idea"><strong>Idea clau.</strong> Mida petita (5 % com a màxim, millor menys), rols abans que el preu toqui l'strike, beneficis al 50 % i pèrdues tallades al 100 % del crèdit: la regla número u del trading no és guanyar diners sinó cuidar el capital.</p></section><section id="modul-9" class="chapter" data-videos="4"><header class="chead"><p class="eyebrow">Mòdul 9</p><h2>Psicologia, diari de trading i lliçons de l'autor</h2><p class="progress" data-for="modul-9" hidden></p></header><p>Segons l'autor, el que trenca els comptes no és l'estratègia sinó la mida de la posició, la manca d'un pla de sortida i la fricció de comissions i spreads.</p>
+<p><strong>Conceptes bàsics.</strong> El diari de trading (bitàcora) és obligatori perquè el P&amp;L del bròquer només mostra el contracte viu i ignora els crèdits i dèbits dels rolls anteriors: cal apuntar cada prima cobrada i pagada per conèixer el cost base real. Les 11 lliçons que l'autor diu que li van costar 100.000 $ són els principis que travessen tot el canal:</p>
+<ol>
+<li>La primera operació no és una call comprada, és un cash secured put: et paguen per esperar.</li>
+<li>La mida mata més comptes que l'estratègia: perdre un 50 % exigeix guanyar un 100 % per recuperar-se. Regla: de l'1 al 3 % del capital per posició.</li>
+<li>El pla de sortida s'escriu abans d'entrar: entrada, objectiu al 50 % de la prima, roll o sortida a 21 dies del venciment, stop a dues vegades la prima.</li>
+<li>La liquiditat és l'operació: si el spread entre compra i venda supera el 5 % de la prima, és una trampa.</li>
+<li>La pèrdua màxima real no és la del gràfic de payoff: slippage i comissions se'n mengen una part important.</li>
+<li>No hi ha estratègia màgica, hi ha règim de mercat: alcista (bull put spread, cash secured put, roda), baixista (bear call spread, covered call, collar), lateral (iron condor, diagonals). Sense setup no s'entra.</li>
+<li>La probabilitat és l'únic avantatge sostenible: amb 100 operacions al 70 % perdre 30 vegades forma part del disseny.</li>
+<li>El temps (theta) és l'únic factor amb direcció garantida.</li>
+<li>Els 21 dies abans del venciment valen més que qualsevol indicador: la gamma es multiplica per quatre. Per començar, venciments de 45 a 60 dies.</li>
+<li>Els pics del VIX són regals: quan el pànic triplica la prima és quan toca vendre-la.</li>
+<li>Els hedge funds no busquen el gran encert: venen prima, gestionen el risc i cobren en silènci durant dècades.</li>
+</ol>
+<p>El 0DTE (opcions que vencen el mateix dia) i l'scalping són els últims esglaons d'una escala que comença als 45 dies. L'autor els opera però posa cinc condicions per pujar-hi: 100 operacions documentades a 45 dies amb diners propis, poder estar davant la pantalla, un compte que aguanti cinc pèrdues seguides, saber operar la reversió a la mitjana i un procés escrit.</p>
+<p><strong>Vídeos del mòdul (en ordre recomanat).</strong></p>
+<ol>
+<li class="video" id="v-74VGirtnBBY"><input type="checkbox" class="watch" data-key="watch-74VGirtnBBY" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=74VGirtnBBY">11 años tradeando opciones: las 11 lecciones que me costaron $100,000</a><span class="vmeta"><span class="dur">37 min</span><span class="year">2026</span><span class="lvl lvl-principiant">principiant</span></span> El marc que la resta del canal dona per sabut, amb una anècdota i xifres concretes per a cada lliçó.<ul>
+<li><a class="ts" href="https://youtu.be/74VGirtnBBY?t=87">01:27</a> Lliçó 1: comença amb un cash secured put, no amb una call comprada.</li>
+<li><a class="ts" href="https://youtu.be/74VGirtnBBY?t=220">03:40</a> Lliçó 2: la matemàtica de la mida i la regla de l'1 al 3 %.</li>
+<li><a class="ts" href="https://youtu.be/74VGirtnBBY?t=426">07:06</a> Lliçó 3: els quatre punts del pla de sortida.</li>
+<li><a class="ts" href="https://youtu.be/74VGirtnBBY?t=665">11:05</a> Lliçó 4: liquiditat, spread i open interest.</li>
+<li><a class="ts" href="https://youtu.be/74VGirtnBBY?t=951">15:51</a> Lliçó 5: la pèrdua real després de fricció.</li>
+<li><a class="ts" href="https://youtu.be/74VGirtnBBY?t=1082">18:02</a> Lliçó 6: quina estructura per a cada règim de mercat.</li>
+<li><a class="ts" href="https://youtu.be/74VGirtnBBY?t=1317">21:57</a> Lliçó 7: la probabilitat com a únic avantatge.</li>
+<li><a class="ts" href="https://youtu.be/74VGirtnBBY?t=1631">27:11</a> Lliçó 9: els 21 dies i la gamma.</li>
+<li><a class="ts" href="https://youtu.be/74VGirtnBBY?t=1839">30:39</a> Lliçó 10: els pics del VIX.</li>
+</ul>
+</div></li>
+<li class="video" id="v-jqeznXApKBA"><input type="checkbox" class="watch" data-key="watch-jqeznXApKBA" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=jqeznXApKBA">La importancia de hacer seguimiento a las Operaciones - Diario de Trading y Costo Base</a><span class="vmeta"><span class="dur">12 min</span><span class="year">2025</span><span class="lvl lvl-principiant">principiant</span></span> Dos casos reals (Conagra i Snapchat) on el bròquer mostra pèrdua i la bitàcora mostra benefici un cop sumades les primes dels rolls.<ul>
+<li><a class="ts" href="https://youtu.be/jqeznXApKBA?t=28">00:28</a> Per què el P&amp;L del bròquer només explica part de la pel·lícula.</li>
+<li><a class="ts" href="https://youtu.be/jqeznXApKBA?t=220">03:40</a> La bitàcora d'una sèrie de rolls d'un cash secured put.</li>
+<li><a class="ts" href="https://youtu.be/jqeznXApKBA?t=542">09:02</a> Reconstrucció del cost base d'una covered call rolada.</li>
+<li><a class="ts" href="https://youtu.be/jqeznXApKBA?t=646">10:46</a> Regla: apuntar tots els crèdits i dèbits.</li>
+</ul>
+</div></li>
+<li class="video" id="v-B29AUVTcqhw"><input type="checkbox" class="watch" data-key="watch-B29AUVTcqhw" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=B29AUVTcqhw">0DTE: por qué YO lo opero casi todos los días y TÚ probablemente NO deberías</a><span class="vmeta"><span class="dur">27 min</span><span class="year">2026</span><span class="lvl lvl-avancat">avançat</span></span> Per entendre per què encara no toca: el 0DTE no és una estratègia sinó un calendari, i la theta que paga al màxim és la mateixa gamma que atropella.<ul>
+<li><a class="ts" href="https://youtu.be/B29AUVTcqhw?t=87">01:27</a> El 0DTE és un calendari, no una estratègia.</li>
+<li><a class="ts" href="https://youtu.be/B29AUVTcqhw?t=352">05:52</a> Theta i gamma venen enganxades de fàbrica.</li>
+<li><a class="ts" href="https://youtu.be/B29AUVTcqhw?t=741">12:21</a> La fricció multiplicada per operar cada dia.</li>
+<li><a class="ts" href="https://youtu.be/B29AUVTcqhw?t=1283">21:23</a> Les cinc condicions abans de considerar el 0DTE.</li>
+</ul>
+</div></li>
+<li class="video" id="v-WvG8q_7oxZY"><input type="checkbox" class="watch" data-key="watch-WvG8q_7oxZY" aria-label="Vist"><div class="vbody"><a class="vtitle" href="https://www.youtube.com/watch?v=WvG8q_7oxZY">SCALPING de opciones: el último escalón (y por qué casi nadie debería subir)</a><span class="vmeta"><span class="dur">32 min</span><span class="year">2026</span><span class="lvl lvl-avancat">avançat</span></span> La matemàtica que destrueix el 90 % dels scalpers: comissions que pugen el break even al 56,7 % i la geometria objectiu/stop.<ul>
+<li><a class="ts" href="https://youtu.be/WvG8q_7oxZY?t=32">00:32</a> L'escala completa: 45 dies, 0DTE, scalping.</li>
+<li><a class="ts" href="https://youtu.be/WvG8q_7oxZY?t=698">11:38</a> L'esperança matemàtica a 100 operacions.</li>
+<li><a class="ts" href="https://youtu.be/WvG8q_7oxZY?t=988">16:28</a> Geometria objectiu/stop i probabilitat.</li>
+<li><a class="ts" href="https://youtu.be/WvG8q_7oxZY?t=1403">23:23</a> El cicle emocional que trenca un compte en 15 minuts.</li>
+</ul>
+</div></li>
+</ol>
+<p class="idea"><strong>Idea clau.</strong> Mida petita, pla de sortida escrit, bitàcora amb tots els rolls i venciments de 45 a 60 dies: la resta del canal només té sentit sobre aquesta base.</p></section><section id="modul-10" class="chapter" data-videos="0"><header class="chead"><p class="eyebrow">Mòdul 10</p><h2>Pla d'acció: com guanyar diners segons el canal</h2></header><p>La resposta del canal a "com es guanyen diners amb opcions" no és un truc sinó un procés que es repeteix: vendre prima amb probabilitat alta sobre actius líquids que voldries tenir, amb mida petita, sortida escrita abans d'entrar i prou operacions perquè l'estadística treballi. Aquest capítol recull les instruccions concretes de l'autor en un sol lloc. És un resum educatiu del seu mètode, no un consell d'inversió personalitzat: les xifres són les que ell dóna als vídeos i cap d'elles és una garantia.</p>
+<p><strong>Què pots esperar.</strong> L'autor parla d'un 1 a 2 % mensual sobre el capital compromès amb covered calls i cash secured puts (l'exemple de Coca-Cola dóna 1.080 $ l'any sobre 6.000 $, un 18 %), i d'un 70 % d'encert amb spreads de crèdit a delta 0,20 on perdre el 30 % de les vegades forma part del disseny. Qui promet més, segons ell, ven fum. El primer objectiu no és guanyar sinó sobreviure: amb l'1 al 2 % de risc per operació calen 50 pèrdues seguides per cremar un compte.</p>
+<h3>Pas 0 · Abans de la primera operació</h3>
+<ol>
+<li>Obre un compte en un bròquer regulat i demana el nivell d'opcions que et cal: nivell 2 per a covered calls i cash secured puts, nivell 3 per a spreads. Compte cash si comences; el marge arriba després.</li>
+<li>Fes servir la pràctica amb diners de paper fins a tenir 100 operacions documentades a 45 dies amb la bitàcora al dia. L'autor no accepta cap excepció a aquesta xifra abans de passar a diners reals (<a href="https://youtu.be/B29AUVTcqhw?t=1283">0DTE, 21:23</a>).</li>
+<li>Escriu el teu pla de sortida genèric: objectiu al 50 % de la prima, roll o sortida a 21 dies, stop a dues vegades la prima (<a href="https://youtu.be/74VGirtnBBY?t=426">11 lliçons, 07:06</a>).</li>
+<li>Decideix la mida: mai més del 5 % del compte per operació, idealment 1 a 2 %, i mai més de 10 posicions obertes alhora (<a href="https://youtu.be/1dn3Q0zI-Fk?t=1819">Seminari, 30:19</a>).</li>
+<li>Fes una llista de 5 a 10 actius que voldries tenir deu anys: empreses grans amb negoci real o ETF d'índexs. Només operaràs aquesta llista.</li>
+</ol>
+<h3>Què mirar abans d'entrar</h3>
+<p>L'autor sempre mira els mateixos set elements, en aquest ordre. Si un no es compleix, no s'opera: "la disciplina moltes vegades és no operar".</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Què mirar</th>
+<th>Llindar segons el canal</th>
+<th>On es mira</th>
+<th>On s'explica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Liquiditat</td>
+<td>Spread entre compra i venda per sota del 5 % de la prima; open interest per sobre de 500 (mínim 100); volum diari sobre 100</td>
+<td>Cadena d'opcions del bròquer</td>
+<td><a href="https://youtu.be/74VGirtnBBY?t=665">11 lliçons, 11:05</a></td>
+</tr>
+<tr>
+<td>IV Rank</td>
+<td>De 30 a 60 per a cash secured put, covered call i verticals de crèdit; de 40 a 70 per a iron condors; per sota de 40 pensar en calendars, diagonals o dèbits</td>
+<td>Barchart, indicador IV Rank a TradingView, cadena de tastytrade o Sigma Trade</td>
+<td><a href="https://youtu.be/gC2J7nVke54?t=546">IV Rank, 09:06</a></td>
+</tr>
+<tr>
+<td>VIX</td>
+<td>Entre 18 i 25 és la zona dolça per a iron condors; per sota de 18 calendars; un pic per sobre de 30 és el moment de vendre prima, no de fugir</td>
+<td>CBOE, qualsevol plataforma de gràfics</td>
+<td><a href="https://youtu.be/74VGirtnBBY?t=1839">11 lliçons, 30:39</a></td>
+</tr>
+<tr>
+<td>Tendència i RSI</td>
+<td>RSI a 30 o menys per vendre puts (regla 30/30/45); RSI per sobre de 70 per a bear call spreads; RSI entre 45 i 55 per a condors i calendars; preu per sobre de les mitjanes de 50 i 200 dies per a covered calls</td>
+<td>TradingView o el gràfic del bròquer</td>
+<td><a href="https://youtu.be/rE5v_a1jRpw?t=106">30/30/45, 01:46</a></td>
+</tr>
+<tr>
+<td>Delta de l'strike</td>
+<td>0,20 per als strikes venuts d'un vertical (70 a 75 % de probabilitat); 0,15 a 0,20 per a les ales d'un condor; 0,30 per a cash secured puts; 0,20 a 0,30 per a la call d'una covered call; at the money si vols el màxim valor extrínsec</td>
+<td>Columna delta de la cadena d'opcions</td>
+<td><a href="https://youtu.be/CaRlPcRGvoo?t=210">Delta, 03:30</a></td>
+</tr>
+<tr>
+<td>Dies fins al venciment</td>
+<td>Obrir a 30-45 dies (45 a 60 per començar); setmanals o mensuals per a la roda; mai portar una posició oberta a la setmana del venciment</td>
+<td>Selector de venciments del bròquer</td>
+<td><a href="https://youtu.be/pwNFKrWd7So?t=310">Theta, 05:10</a></td>
+</tr>
+<tr>
+<td>Esdeveniments</td>
+<td>Cap publicació de resultats en els 7 dies següents (14 per a condors, 30 per a diagonals); evitar dies de Reserva Federal, inflació (CPI) i ocupació (NFP); mai biotecnològiques pendents de la FDA</td>
+<td>Calendari de resultats del bròquer o d'un portal financer; calendari econòmic</td>
+<td><a href="https://youtu.be/095illcaWck?t=1038">Verticales EP 1, 17:18</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Després de passar els set filtres, valida l'operació amb dues xifres: probabilitat de benefici entre el 60 i el 75 % (no el 90 % amb retorn minúscul) i retorn sobre el capital compromès que justifiqui el risc (<a href="https://youtu.be/MWmaUXG1LtQ?t=1762">IV Rank 2026, 29:22</a>). Els fonamentals, per a accions individuals: PER entre 12 i 25, PEG entre 0,8 i 1,5, quick ratio per sobre d'1 (<a href="https://youtu.be/21zYnEY_jto?t=702">Quin stock triar, 11:42</a>).</p>
+<h3>Quan mirar</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Quan</th>
+<th>Què fer segons el canal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diumenge o dilluns abans d'obrir</td>
+<td>Planificació setmanal: VIX, IV Rank dels actius de la llista, calendari de resultats i macro de la setmana, posicions que arriben a 21 dies.</td>
+</tr>
+<tr>
+<td>Dimarts i dijous</td>
+<td>Dies d'entrada: l'autor escalona les obertures (tres dimarts, tres dijous) en lloc de fer-les totes el mateix dia (<a href="https://youtu.be/3dtSeHmqmfA?t=2210">5 pilars, 36:50</a>). Els backtests del canal entren els dilluns a les 15:45.</td>
+</tr>
+<tr>
+<td>Dimecres</td>
+<td>Roll dels contractes setmanals que vencen divendres (regla dels dos dies de la roda): captures prop del 70 % del decaïment i evites el gamma risk (<a href="https://youtu.be/5jgNUYI-sv0?t=1898">Reto Sigma EP 3, 31:38</a>).</td>
+</tr>
+<tr>
+<td>Cada dia, 10 minuts</td>
+<td>Revisar només tres coses: quina posició ha arribat al 50 % del benefici (tancar), quina ha perdut el 100 % del crèdit o val el doble (tancar o rolar), i quin preu és a un o dos dòlars de l'strike venut (rolar abans que el toqui).</td>
+</tr>
+<tr>
+<td>A 21 dies del venciment</td>
+<td>Tancar o rolar sempre, passi el que passi: la gamma es multiplica per quatre a partir d'aquí (<a href="https://youtu.be/z1HNxPMRFV0?t=285">Gamma risk, 04:45</a>).</td>
+</tr>
+<tr>
+<td>Divendres abans de les 15:59 (hora de Nova York)</td>
+<td>Última oportunitat per tancar un vertical que acaba entre strikes; després el risc és el gap del dilluns (<a href="https://youtu.be/IBTJ4hxSA38?t=579">Venciment entre strikes, 09:39</a>).</td>
+</tr>
+<tr>
+<td>Quan el VIX es dispara</td>
+<td>És el moment de vendre prima amb strikes més llunyans: "el pànic aliè és el teu inventari". El retail fa el contrari.</td>
+</tr>
+<tr>
+<td>Setmana de resultats de l'actiu</td>
+<td>No s'obre res; si tens posició, es tanca o es rola abans.</td>
+</tr>
+<tr>
+<td>Última hora de la sessió</td>
+<td>Només per a 0DTE, i només després de les 100 operacions a 45 dies: l'autor opera 8 a 12 dies dels 21 hàbils del mes i es queda fora els dies de Fed, inflació i ocupació.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>On mirar</h3>
+<ul>
+<li><strong>La cadena d'opcions del teu bròquer</strong> per a bid, ask, volum, open interest, delta i IV de cada strike; les gregues són idèntiques a tots els bròquers (<a href="https://youtu.be/eHWvvWHo3E0?t=492">Griegos, 08:12</a>).</li>
+<li><strong>Barchart</strong> per consultar l'IV Rank d'un actiu, o l'indicador IV Rank de <strong>TradingView</strong> sobre el gràfic; TradingView també per a RSI, mitjanes de 50 i 200 dies i suports i resistències.</li>
+<li><strong>OptionStrat</strong> i <strong>Options Profit Calculator</strong> per dibuixar el perfil de risc de qualsevol estructura abans d'enviar l'ordre: break even, guany i pèrdua màxims, probabilitat (<a href="https://youtu.be/WbuSBVW4viw?t=155">Calendar, 02:35</a>).</li>
+<li><strong>tastytrade</strong> (abans tastyworks) pel seu backtester i la mètrica P50, que mostra la probabilitat de tocar el 50 % del benefici (<a href="https://youtu.be/1dn3Q0zI-Fk?t=3681">Seminari, 61:21</a>).</li>
+<li><strong>Un calendari de resultats i un calendari econòmic</strong> (el del bròquer o qualsevol portal financer) per als esdeveniments dels pròxims 7 a 30 dies.</li>
+<li><strong>optionseducation.org</strong>, el braç educatiu de l'Options Clearing Corporation, per a cursos gratuïts i un servei de preguntes per correu (<a href="https://youtu.be/A96b2j1siKE?t=294">Greeks sense matemàtiques, 04:54</a>).</li>
+<li><strong>La teva bitàcora</strong>, que és l'únic lloc on veuràs el cost base real d'una posició rolada: el P&amp;L del bròquer "et menteix" (<a href="https://youtu.be/jqeznXApKBA?t=28">Diari, 00:28</a>).</li>
+<li>Les eines pròpies del canal (Sigma Trade, l'escàner Optionar, l'eina GEX Insight) apareixen a molts vídeos; són de pagament o lligades al seu bròquer i no són necessàries per aplicar el mètode.</li>
+</ul>
+<h3>Què operar segons el capital</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Capital</th>
+<th>Què proposa el canal</th>
+<th>Vídeo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Menys de 1.500 $</td>
+<td>La roda sobre Ford (uns 1.300 $ per contracte, 25 a 40 $ de prima al mes) o spreads de 50 cèntims d'amplada; mai més d'una posició gran</td>
+<td><a href="https://youtu.be/AwlyFIWA72U?t=952">Reto Sigma EP 2, 15:52</a></td>
+</tr>
+<tr>
+<td>2.000 a 5.000 $</td>
+<td>Verticals de crèdit d'1 $ d'amplada sobre SPY o XSP amb delta 0,20 (risc de 75 a 100 $ per spread) i la roda sobre AT&amp;T o SCHD</td>
+<td><a href="https://youtu.be/TPpdBT7lpaY?t=1426">Comptes petits, 23:46</a></td>
+</tr>
+<tr>
+<td>5.000 a 25.000 $</td>
+<td>La roda sobre Coca-Cola i SCHD (2 o 3 rodes actives com a màxim) més verticals de crèdit d'1 a 2 $ sobre SPY; primers iron condors sobre ETF d'índexs</td>
+<td><a href="https://youtu.be/AwlyFIWA72U?t=1576">Reto Sigma EP 2, 26:16</a></td>
+</tr>
+<tr>
+<td>Més de 25.000 $</td>
+<td>La roda sobre Apple o Microsoft quan l'IV Rank supera 40, iron condors de 5 $ sobre SPY, i cobertura de la delta total amb collars</td>
+<td><a href="https://youtu.be/XI9eerjnkBA?t=833">Iron Condor, 13:53</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>En tots els casos el mix de l'autor és un 80 % en ETF d'índexs i defensives i un 20 % en grans tecnològiques, amb cap contracte que ocupi més del 5 % de la cartera.</p>
+<h3>Com es tanca (on es guanyen o es perden els diners de debò)</h3>
+<ol>
+<li>Tanca al 50 % de la prima cobrada: el 50 % del decaïment passa en el 25 % del temps, i reinvertir el capital alliberat dona més cicles l'any (<a href="https://youtu.be/095illcaWck?t=1713">Verticales EP 1, 28:33</a>). En iron condors, entre el 25 i el 50 %.</li>
+<li>Tanca o rola quan el spread val el doble del crèdit rebut (has perdut el 100 % del crèdit). Sense excepció: 10 pèrdues de 100 $ contra 90 guanys de 30 $ és un negoci; 10 pèrdues de 900 $ no ho és.</li>
+<li>Rola un o dos dòlars abans que el preu toqui l'strike venut, sempre per crèdit net; un cop dins del diner el roll costa diners (<a href="https://youtu.be/YVnJNBSohek?t=337">Quan rolar, 05:37</a>). Màxim un o dos rolls avall per posició; després, tallar.</li>
+<li>En una roda, l'assignació no és una pèrdua: diagnostica (quant per sota de l'strike, fonamentals intactes, catalitzador en 30 dies) i ven calls per sobre del cost base (<a href="https://youtu.be/5jgNUYI-sv0?t=528">Reto Sigma EP 3, 08:48</a>).</li>
+<li>Mai arribis al venciment amb un vertical obert: la protecció només existeix mentre la pota comprada és viva.</li>
+</ol>
+<h3>Consells que l'autor repeteix</h3>
+<ul>
+<li>Comença venent, no comprant: la primera operació és un cash secured put sobre una empresa que vols tenir, no una call comprada.</li>
+<li>Deixa que el mercat et dicti l'estratègia: IV alta vens, IV baixa compres o fas dèbits i calendars. No imposis el teu martell.</li>
+<li>Mida abans que estratègia: qui crema un compte de 5.000 $ també en cremarà un de 100.000 $.</li>
+<li>Mai posicions nues en un compte petit: només risc definit. El cash secured put és inversió, no trading.</li>
+<li>La fricció compta: en actius poc líquids el spread i les comissions es mengen fins a un terç del guany teòric.</li>
+<li>No et quedis a dormir amb una opció at the money a punt de vèncer, ni compris calls o puts abans de resultats.</li>
+<li>Sigues consistent: mateixa estratègia, mateixa amplada d'ales durant mesos; eixampla només quan creixi el compte.</li>
+<li>Apunta cada crèdit i cada dèbit de cada roll el mateix dia.</li>
+<li>Els mals períodes formen part del pla: el que falla no és l'estratègia sinó el trader que la canvia a la primera ratxa negativa.</li>
+<li>Si l'operació és massa gran per al teu compte, no la facis.</li>
+</ul>
+<h3>Checklist d'una operació (imprimible)</h3>
+<ul>
+<li class="task"><label><input type="checkbox" class="tick" id="modul-10-task-l-actiu-es-a-la-meva-llista-de-5-a-10-i-" data-key="modul-10-task-l-actiu-es-a-la-meva-llista-de-5-a-10-i-"><span>L'actiu és a la meva llista de 5 a 10 i el voldria tenir deu anys.</span></label></li>
+<li class="task"><label><input type="checkbox" class="tick" id="modul-10-task-spread-sota-el-5-de-la-prima-i-open-inte" data-key="modul-10-task-spread-sota-el-5-de-la-prima-i-open-inte"><span>Spread sota el 5 % de la prima i open interest sobre 500.</span></label></li>
+<li class="task"><label><input type="checkbox" class="tick" id="modul-10-task-iv-rank-dins-del-rang-de-l-estrategia-30" data-key="modul-10-task-iv-rank-dins-del-rang-de-l-estrategia-30"><span>IV Rank dins del rang de l'estratègia (30-60 crèdits, 40-70 condors, 20-40 calendars).</span></label></li>
+<li class="task"><label><input type="checkbox" class="tick" id="modul-10-task-cap-resultat-trimestral-ni-esdeveniment-" data-key="modul-10-task-cap-resultat-trimestral-ni-esdeveniment-"><span>Cap resultat trimestral ni esdeveniment macro dins del període.</span></label></li>
+<li class="task"><label><input type="checkbox" class="tick" id="modul-10-task-strike-venut-a-delta-0-20-o-0-30-per-a-c" data-key="modul-10-task-strike-venut-a-delta-0-20-o-0-30-per-a-c"><span>Strike venut a delta 0,20 (o 0,30 per a cash secured put) i venciment entre 30 i 45 dies.</span></label></li>
+<li class="task"><label><input type="checkbox" class="tick" id="modul-10-task-probabilitat-de-benefici-entre-60-i-75-i" data-key="modul-10-task-probabilitat-de-benefici-entre-60-i-75-i"><span>Probabilitat de benefici entre 60 i 75 % i retorn sobre capital acceptable.</span></label></li>
+<li class="task"><label><input type="checkbox" class="tick" id="modul-10-task-risc-maxim-de-l-operacio-per-sota-del-2-" data-key="modul-10-task-risc-maxim-de-l-operacio-per-sota-del-2-"><span>Risc màxim de l'operació per sota del 2 % del compte (5 % com a límit absolut) i menys de 10 posicions obertes.</span></label></li>
+<li class="task"><label><input type="checkbox" class="tick" id="modul-10-task-pla-de-sortida-escrit-tancar-al-50-stop-" data-key="modul-10-task-pla-de-sortida-escrit-tancar-al-50-stop-"><span>Pla de sortida escrit: tancar al 50 %, stop al doble del crèdit, rolar a 21 dies o un o dos dòlars abans de l'strike.</span></label></li>
+<li class="task"><label><input type="checkbox" class="tick" id="modul-10-task-operacio-apuntada-a-la-bitacora-amb-el-c" data-key="modul-10-task-operacio-apuntada-a-la-bitacora-amb-el-c"><span>Operació apuntada a la bitàcora amb el crèdit rebut.</span></label></li>
+</ul>
+<p class="idea"><strong>Idea clau.</strong> Guanyar diners amb opcions, segons el canal, és avorrit: la mateixa llista d'actius, els mateixos set filtres, la mateixa sortida al 50 % i als 21 dies, repetida cent vegades amb una mida que et permeti equivocar-te trenta vegades.</p></section><section id="glossari" class="chapter" data-videos="0"><header class="chead"><h2>Glossari</h2></header><p>Els termes tal com els fa servir el canal (en castellà barreja l'anglès i la traducció); la definició és la que dóna l'autor al vídeo del glossari i als tutorials.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Al canal (castellà)</th>
+<th>Anglès</th>
+<th>Què vol dir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Opció</td>
+<td>Contrato de opción</td>
+<td>Option</td>
+<td>Dret (no obligació) de comprar o vendre 100 accions a un preu fins a una data, a canvi d'una prima.</td>
+</tr>
+<tr>
+<td>Call</td>
+<td>Call</td>
+<td>Call</td>
+<td>Dóna al comprador el dret de comprar l'actiu a l'strike; el venedor té l'obligació de vendre'l.</td>
+</tr>
+<tr>
+<td>Put</td>
+<td>Put</td>
+<td>Put</td>
+<td>Dóna al comprador el dret de vendre l'actiu a l'strike; el venedor té l'obligació de comprar-lo.</td>
+</tr>
+<tr>
+<td>Prima</td>
+<td>Prima, premium</td>
+<td>Premium</td>
+<td>El preu de l'opció: el que paga el comprador i cobra el venedor, multiplicat per 100.</td>
+</tr>
+<tr>
+<td>Strike</td>
+<td>Strike, precio de ejercicio</td>
+<td>Strike price</td>
+<td>Preu pactat al qual es farà la compra o venda si s'exerceix.</td>
+</tr>
+<tr>
+<td>Venciment</td>
+<td>Expiración, vencimiento</td>
+<td>Expiration</td>
+<td>Data en què el contracte s'extingeix i el valor extrínsec arriba a zero.</td>
+</tr>
+<tr>
+<td>Dins del diner</td>
+<td>In the money, ITM</td>
+<td>In the money</td>
+<td>Call amb strike per sota del preu, put amb strike per sobre: té valor intrínsec.</td>
+</tr>
+<tr>
+<td>Fora del diner</td>
+<td>Out of the money, OTM</td>
+<td>Out of the money</td>
+<td>El contrari: només té valor extrínsec.</td>
+</tr>
+<tr>
+<td>Al diner</td>
+<td>At the money, ATM</td>
+<td>At the money</td>
+<td>L'strike més proper al preu; on hi ha més valor extrínsec i la delta és 0,50.</td>
+</tr>
+<tr>
+<td>Valor intrínsec</td>
+<td>Valor intrínseco</td>
+<td>Intrinsic value</td>
+<td>Diferència entre preu i strike en un contracte dins del diner; mai negatiu.</td>
+</tr>
+<tr>
+<td>Valor extrínsec</td>
+<td>Valor extrínseco, valor tiempo</td>
+<td>Extrinsic value</td>
+<td>Prima menys intrínsec: el que es paga per temps i volatilitat, i l'únic que el venedor cobra.</td>
+</tr>
+<tr>
+<td>Break even</td>
+<td>Break even, punto de equilibrio</td>
+<td>Break even</td>
+<td>Preu on no es guanya ni es perd; cada prima cobrada el millora.</td>
+</tr>
+<tr>
+<td>Delta</td>
+<td>Delta</td>
+<td>Delta</td>
+<td>Canvi del preu de l'opció per cada dòlar de l'acció; també probabilitat d'acabar dins del diner.</td>
+</tr>
+<tr>
+<td>Gamma</td>
+<td>Gamma</td>
+<td>Gamma</td>
+<td>Acceleració de la delta; màxima al diner i a prop del venciment (gamma risk).</td>
+</tr>
+<tr>
+<td>Theta</td>
+<td>Theta</td>
+<td>Theta</td>
+<td>Decaïment diari del preu pel pas del temps; contra el comprador, a favor del venedor.</td>
+</tr>
+<tr>
+<td>Vega</td>
+<td>Vega</td>
+<td>Vega</td>
+<td>Canvi del preu per cada 1 % de volatilitat implícita.</td>
+</tr>
+<tr>
+<td>Volatilitat implícita</td>
+<td>Volatilidad implícita, IV</td>
+<td>Implied volatility</td>
+<td>Moviment esperat (en % anual) que el mercat incorpora al preu; no diu la direcció.</td>
+</tr>
+<tr>
+<td>IV Rank</td>
+<td>IV Rank</td>
+<td>IV Rank</td>
+<td>On és la IV actual dins del rang de l'últim any, de 0 a 100; més de 50 és car.</td>
+</tr>
+<tr>
+<td>VIX</td>
+<td>VIX, índice del miedo</td>
+<td>VIX</td>
+<td>Volatilitat implícita a 30 dies de les opcions de l'S&amp;P 500, anualitzada.</td>
+</tr>
+<tr>
+<td>Volatility crush</td>
+<td>Volatility crush, implosión de volatilidad</td>
+<td>Volatility crush</td>
+<td>Caiguda brusca de la IV després d'un esdeveniment, que esclafa el preu de les opcions.</td>
+</tr>
+<tr>
+<td>Assignació</td>
+<td>Asignación</td>
+<td>Assignment</td>
+<td>Quan el comprador exerceix i el venedor ha de comprar o vendre les 100 accions.</td>
+</tr>
+<tr>
+<td>Exercici americà / europeu</td>
+<td>Ejercicio americano / europeo</td>
+<td>American / European style</td>
+<td>En qualsevol moment (accions, ETF) o només al venciment (índexs com SPX).</td>
+</tr>
+<tr>
+<td>Dies fins al venciment</td>
+<td>Días a expiración, DTE</td>
+<td>Days to expiration</td>
+<td>El canal ven a 45-60 i tanca o rola a 21.</td>
+</tr>
+<tr>
+<td>Probabilitat de benefici</td>
+<td>POP, probabilidad de ganancia</td>
+<td>Probability of profit</td>
+<td>Probabilitat d'acabar amb almenys un cèntim de guany al venciment.</td>
+</tr>
+<tr>
+<td>Roll</td>
+<td>Roll, roll over, roll forward</td>
+<td>Roll</td>
+<td>Tancar el contracte i obrir-ne un de nou amb altra data o strike.</td>
+</tr>
+<tr>
+<td>Col·lateral</td>
+<td>Colateral, buying power</td>
+<td>Collateral, buying power</td>
+<td>Diners que el bròquer bloqueja per garantir una obligació.</td>
+</tr>
+<tr>
+<td>Covered call</td>
+<td>Covered call, call cubierta</td>
+<td>Covered call</td>
+<td>Tenir 100 accions i vendre una call contra elles.</td>
+</tr>
+<tr>
+<td>Cash secured put</td>
+<td>Cash secured put, put asegurado</td>
+<td>Cash secured put</td>
+<td>Vendre una put amb el 100 % del col·lateral.</td>
+</tr>
+<tr>
+<td>La roda</td>
+<td>La rueda, ciclo de la rueda, the wheel</td>
+<td>The wheel</td>
+<td>Cash secured put fins a l'assignació, covered call fins que et criden les accions, i repetir.</td>
+</tr>
+<tr>
+<td>Spread vertical</td>
+<td>Vertical, spread</td>
+<td>Vertical spread</td>
+<td>Dos contractes del mateix tipus i venciment amb strikes diferents, un venut i un comprat.</td>
+</tr>
+<tr>
+<td>Bull put / bear call</td>
+<td>Put credit spread / call credit spread</td>
+<td>Bull put spread, bear call spread</td>
+<td>Verticals de crèdit alcista i baixista.</td>
+</tr>
+<tr>
+<td>Iron condor</td>
+<td>Iron condor</td>
+<td>Iron condor</td>
+<td>Un bull put més un bear call: cobrar pels dos costats d'un rang.</td>
+</tr>
+<tr>
+<td>Calendar / diagonal</td>
+<td>Calendar, diagonal</td>
+<td>Calendar spread, diagonal spread</td>
+<td>Mateix strike o strikes diferents amb venciments diferents: comprar el llarg i vendre el curt.</td>
+</tr>
+<tr>
+<td>PMCC</td>
+<td>Poor man's covered call, covered call sintético</td>
+<td>Poor man's covered call</td>
+<td>Covered call on les accions se substitueixen per una call llarga dins del diner.</td>
+</tr>
+<tr>
+<td>LEAPS</td>
+<td>LEAPS</td>
+<td>LEAPS</td>
+<td>Opcions amb venciment de més d'un any.</td>
+</tr>
+<tr>
+<td>0DTE</td>
+<td>0DTE, cero días</td>
+<td>Zero days to expiration</td>
+<td>Opcions que vencen el mateix dia; l'últim esglaó segons l'autor.</td>
+</tr>
+<tr>
+<td>GEX</td>
+<td>Gamma exposure</td>
+<td>Gamma exposure</td>
+<td>Exposició gamma dels dealers; positiva amorteix el mercat, negativa l'accelera.</td>
+</tr>
+</tbody>
+</table></div></section><section id="itinerari-de-visionat" class="chapter" data-videos="0"><header class="chead"><h2>Itinerari de visionat</h2></header><p>El camí mínim són 45 vídeos i unes 16 hores; la resta de vídeos de cada mòdul (97 en total, unes 35 hores) són per aprofundir. L'ordre segueix el que l'autor recomana: conceptes, gregues i volatilitat, mètode, estratègies de venda, gestió del risc i, al final, estructures amb més potes.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Mòdul</th>
+<th>Vídeos imprescindibles (en ordre)</th>
+<th>Minuts</th>
+<th>Què has de saber fer en acabar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>M1 · Què és una opció</td>
+<td>Cómo aprender desde cero · Qué es un contrato de opción · Qué es una opción call y put · Comprar vs vender · Glosario 20 términos · In the money · Expiración 3 escenarios</td>
+<td>158</td>
+<td>Llegir una cadena d'opcions, calcular break even i saber què passa al venciment.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>M2 · Gregues</td>
+<td>Precios de las opciones (griegos) · Delta · Theta · Gamma</td>
+<td>84</td>
+<td>Explicar per què una opció perd valor i llegir la delta com a probabilitat.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>M3 · Volatilitat</td>
+<td>IV Rank · Volatility crush · La estrategia correcta (IV Rank)</td>
+<td>56</td>
+<td>Mirar l'IV Rank abans de triar estratègia.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>M4 · Probabilitat i mètode</td>
+<td>Los 5 pilares · Cuentas pequeñas · POP</td>
+<td>136</td>
+<td>Dimensionar al 1-5 %, operar al 70 % i calcular el valor esperat.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>M9 · Lliçons i diari</td>
+<td>11 lecciones · Diario de trading y costo base</td>
+<td>49</td>
+<td>Tenir un pla de sortida escrit i una bitàcora.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>M5 · Covered call, CSP i roda</td>
+<td>Realmente ganas con covered calls · Covered call para principiantes · Tu primer covered call · Acciones con descuento (CSP) · Cash secured put · Ciclo de la rueda · Reto Sigma EP 1</td>
+<td>144</td>
+<td>Obrir una covered call i un cash secured put i encadenar-los.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>M8 · Gestió del risc</td>
+<td>Por qué hacer roll · Qué es un roll over · Cuándo hacer roll · Apalancamiento · Seminario de gestión de riesgo · Calcula tu delta</td>
+<td>134</td>
+<td>Rolar abans que el preu toqui l'strike i conèixer la delta de la cartera.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>M6 · Verticals</td>
+<td>Perdí 10.000 $ comprando calls · SpaceX (débito y crédito) · Apple con 500 $ (bull put) · Bear call · Iron condor · Pérdida de 625.000 $</td>
+<td>153</td>
+<td>Muntar un spread de crèdit amb delta 0,20 i tancar-lo al 50 %.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>M7 · Temps</td>
+<td>LEAPS · Alternativa a los LEAPS · Poor man's covered call · Calendar sencillo</td>
+<td>46</td>
+<td>Entendre com un contracte llarg finança els curts.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Abans de passar a diners reals, l'autor demana practicar en compte de paper i acumular 100 operacions documentades a 45 dies. Els vídeos marcats com a avançats (GEX, 0DTE, scalping, doble diagonal, ajustos d'iron condor) s'han de veure només per entendre per què encara no toca.</p></section>
+<footer class="footer">
+  <p>Resum educatiu dels vídeos del canal <a href="https://www.youtube.com/@OPCIONSIGMA">OPCIÓN SIGMA</a> (Luis Silva). Els minuts provenen de les transcripcions automàtiques i poden anar uns segons desplaçats. No és un consell d'inversió.</p>
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+(function () {
+  var KEY = "curs-opcions-progres";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var boxes = document.querySelectorAll("input.watch, input.tick");
+  boxes.forEach(function (b) {
+    var k = b.getAttribute("data-key");
+    if (state[k]) b.checked = true;
+    b.addEventListener("change", function () {
+      if (b.checked) state[k] = 1; else delete state[k];
+      save(); refresh();
+    });
+  });
+
+  function refresh() {
+    var seen = 0, total = 0;
+    document.querySelectorAll("section.chapter").forEach(function (sec) {
+      var vids = sec.querySelectorAll("li.video");
+      if (!vids.length) return;
+      var n = 0;
+      vids.forEach(function (li) {
+        var c = li.querySelector("input.watch").checked;
+        li.classList.toggle("done", c);
+        if (c) n++;
+      });
+      seen += n; total += vids.length;
+      var id = sec.id;
+      document.querySelectorAll('.tcount[data-for="' + id + '"]').forEach(function (el) { el.textContent = n + "/" + vids.length; });
+      var p = sec.querySelector(".progress");
+      if (p) { p.textContent = n + " de " + vids.length + " vídeos vistos"; p.hidden = n === 0; }
+    });
+    var seenEl = document.getElementById("seen");
+    if (seenEl) seenEl.textContent = seen;
+    var bar = document.getElementById("seenbar");
+    if (bar) bar.style.width = (total ? Math.round(100 * seen / total) : 0) + "%";
+  }
+  refresh();
+
+  // highlight the chapter in view
+  var links = document.querySelectorAll("#toc a");
+  if ("IntersectionObserver" in window && links.length) {
+    var map = {};
+    links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          links.forEach(function (a) { a.classList.remove("active"); });
+          var a = map[en.target.id]; if (a) a.classList.add("active");
+        }
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    document.querySelectorAll("section.chapter").forEach(function (s) { io.observe(s); });
+  }
+  // close the phone menu after choosing
+  var menu = document.getElementById("topmenu");
+  if (menu) menu.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { menu.open = false; }); });
+})();
+</script>
